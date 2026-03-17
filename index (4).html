@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>CREW — Private Membership</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1A1F36;--bg2:#1E2440;--bg3:#242B4A;--text:#FFFFFF;--text2:rgba(255,255,255,.55);--gold:#00C4CC;--gold2:#4DD9E0;--gold3:#0097A7;--goldGlow:rgba(0,196,204,.08);--glass:rgba(255,255,255,.03);--border:rgba(0,196,204,.12);--border2:rgba(0,196,204,.25);--radius:16px;--radiusSm:10px;--indigo:#2C365E;--success:#48BB78;--warn:#ED8936;--error:#E53E3E;--info:#3182CE}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overflow-x:hidden;font-weight:300;letter-spacing:.2px;line-height:1.6}
+::selection{background:var(--gold);color:var(--bg)}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:rgba(0,196,204,.3);border-radius:3px}
+
+/* UTILITY */
+.fade-in{opacity:0;transform:translateY(40px);transition:opacity 1s cubic-bezier(.16,1,.3,1),transform 1s cubic-bezier(.16,1,.3,1)}.fade-in.visible{opacity:1;transform:none}
+.gold{color:var(--gold)}
+.serif{font-family:'Cormorant Garamond',serif}
+.light{opacity:.45;font-weight:300}
+.divider{width:60px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:1.5rem auto}
+
+/* NAV */
+nav{position:fixed;top:0;width:100%;z-index:1000;padding:1rem 3.5rem;display:flex;justify-content:space-between;align-items:center;transition:all .4s}
+nav.scrolled{background:rgba(26,31,54,.95);backdrop-filter:blur(30px);border-bottom:1px solid var(--border)}
+.nav-links{display:flex;align-items:center;gap:2.5rem}
+.nav-links a{color:var(--text2);text-decoration:none;font-size:.72rem;letter-spacing:2.5px;text-transform:uppercase;transition:all .4s;cursor:pointer;position:relative;font-weight:400}
+.nav-links a::after{content:'';position:absolute;bottom:-6px;left:50%;width:0;height:1px;background:var(--gold);transition:all .4s;transform:translateX(-50%)}
+.nav-links a:hover,.nav-links a.active{color:var(--gold)}
+.nav-links a:hover::after,.nav-links a.active::after{width:100%}
+.nav-right{display:flex;align-items:center;gap:1.5rem}
+.nav-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold3));display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:600;color:var(--bg);font-family:'Cormorant Garamond',serif;letter-spacing:1px;border:1.5px solid rgba(0,196,204,.3)}
+
+/* PAGES */
+.page{display:none;min-height:100vh;padding-top:80px}.page.active{display:block}
+
+/* GLASS CARD */
+.gc{background:linear-gradient(145deg,rgba(255,255,255,.04),rgba(255,255,255,.01));border:1px solid var(--border);border-radius:var(--radius);padding:2rem;position:relative;overflow:hidden;transition:all .5s cubic-bezier(.16,1,.3,1)}
+.gc::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(0,196,204,.2),transparent)}
+.gc:hover{border-color:var(--border2);box-shadow:0 8px 40px rgba(0,196,204,.06),0 0 0 1px rgba(0,196,204,.05)}
+
+/* BUTTONS */
+.btn{padding:.85rem 2.5rem;background:transparent;border:1px solid rgba(0,196,204,.3);color:var(--gold);font-family:'Inter',sans-serif;font-size:.72rem;letter-spacing:2.5px;text-transform:uppercase;cursor:pointer;border-radius:var(--radiusSm);transition:all .5s;font-weight:400;position:relative;overflow:hidden}
+.btn::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(0,196,204,.1),transparent);transition:left .6s}
+.btn:hover::before{left:100%}
+.btn:hover{border-color:var(--gold);box-shadow:0 0 25px rgba(0,196,204,.15)}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold3));color:#fff;border:none;font-weight:500}.btn-gold:hover{box-shadow:0 4px 25px rgba(0,196,204,.35);transform:translateY(-1px)}
+.btn-sm{padding:.55rem 1.5rem;font-size:.68rem;letter-spacing:2px}
+.btn-outline-success{border-color:#48BB78;color:#48BB78}.btn-outline-success:hover{background:#48BB78;color:#fff}
+.btn-danger{border-color:var(--error);color:var(--error)}.btn-danger:hover{background:var(--error);color:#fff}
+
+/* TOAST */
+.toast-container{position:fixed;top:5rem;right:2rem;z-index:4000;display:flex;flex-direction:column;gap:.75rem}
+.toast{padding:1rem 1.5rem;border-radius:var(--radiusSm);font-size:.82rem;font-weight:400;display:flex;align-items:center;gap:.75rem;animation:toastIn .4s cubic-bezier(.16,1,.3,1);backdrop-filter:blur(20px);border:1px solid;max-width:360px}
+.toast-success{background:rgba(72,187,120,.1);border-color:rgba(72,187,120,.2);color:#48BB78}
+.toast-info{background:rgba(0,196,204,.1);border-color:rgba(0,196,204,.2);color:var(--gold)}
+.toast-warn{background:rgba(237,137,54,.1);border-color:rgba(237,137,54,.2);color:var(--warn)}
+.toast.removing{animation:toastOut .3s forwards}
+@keyframes toastIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateX(40px)}}
+
+/* RSVP BADGE */
+.rsvp-badge{position:absolute;top:1.25rem;left:1.25rem;padding:.3rem .8rem;background:rgba(72,187,120,.15);border:1px solid rgba(72,187,120,.25);border-radius:20px;font-size:.65rem;color:#48BB78;letter-spacing:1px;backdrop-filter:blur(10px);z-index:2}
+
+/* DEAL COMPARE */
+.compare-bar{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--border);padding:1rem 3.5rem;display:none;align-items:center;justify-content:space-between;z-index:999;backdrop-filter:blur(20px)}.compare-bar.show{display:flex}
+.compare-items{display:flex;gap:1rem;align-items:center}
+.compare-chip{padding:.4rem 1rem;background:rgba(0,196,204,.08);border:1px solid var(--border);border-radius:20px;font-size:.75rem;display:flex;align-items:center;gap:.5rem}
+.compare-chip .remove{cursor:pointer;opacity:.4;font-size:.9rem}
+.compare-modal{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);display:none;align-items:flex-start;justify-content:center;z-index:3000;padding:5rem 2rem;overflow-y:auto}.compare-modal.open{display:flex}
+.compare-grid{display:grid;gap:1.5rem;width:100%;max-width:900px}
+.compare-grid.cols-2{grid-template-columns:1fr 1fr}
+.compare-grid.cols-3{grid-template-columns:1fr 1fr 1fr}
+.compare-row{display:contents}
+.compare-label{font-size:.68rem;letter-spacing:2px;text-transform:uppercase;opacity:.3;padding:.75rem 0;border-bottom:1px solid rgba(0,196,204,.06);grid-column:1/-1}
+.compare-val{padding:.5rem 0;border-bottom:1px solid rgba(0,196,204,.06);font-size:.85rem}
+.compare-val.best{color:var(--gold);font-weight:500}
+
+/* MESSAGING */
+.msg-modal{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:3000;padding:2rem}.msg-modal.open{display:flex}
+.msg-box{max-width:440px;width:100%;padding:2rem}
+.msg-box h3{font-family:'Cormorant Garamond',serif;font-size:1.3rem;margin-bottom:.25rem}
+.msg-box .msg-to{font-size:.82rem;opacity:.4;margin-bottom:1.5rem}
+
+/* SKELETON */
+.skel{background:linear-gradient(90deg,rgba(255,255,255,.02) 25%,rgba(255,255,255,.05) 50%,rgba(255,255,255,.02) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:var(--radiusSm)}
+@keyframes shimmer{0%{background-position:200%}100%{background-position:-200%}}
+.skel-card{height:200px;border-radius:var(--radius)}
+.skel-line{height:14px;margin-bottom:.75rem;width:80%}.skel-line.short{width:50%}
+
+/* MOBILE NAV HAMBURGER */
+.hamburger{display:none;background:none;border:none;cursor:pointer;padding:.5rem;color:var(--text)}
+.hamburger svg{width:22px;height:22px}
+.mobile-menu{display:none;position:fixed;inset:0;background:rgba(26,31,54,.98);backdrop-filter:blur(30px);z-index:999;flex-direction:column;align-items:center;justify-content:center;gap:2rem}.mobile-menu.open{display:flex}
+.mobile-menu a{font-family:'Cormorant Garamond',serif;font-size:1.8rem;color:var(--text);text-decoration:none;font-weight:300;transition:color .3s}.mobile-menu a:hover{color:var(--gold)}
+@media(max-width:768px){.nav-links{display:none}.hamburger{display:block}}
+
+/* INPUTS */
+.input{width:100%;padding:1rem 1.25rem;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:var(--radiusSm);color:var(--text);font-family:'Inter',sans-serif;font-size:.9rem;font-weight:300;outline:none;transition:all .4s;letter-spacing:.3px}.input:focus{border-color:var(--gold);box-shadow:0 0 20px rgba(0,196,204,.08)}.input::placeholder{color:rgba(255,255,255,.25)}
+textarea.input{min-height:110px;resize:vertical;line-height:1.7}
+select.input{cursor:pointer;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2300C4CC' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1rem center}
+
+/* HERO */
+.hero{height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;position:relative;overflow:hidden}
+#heroCanvas{position:absolute;inset:0;z-index:0}
+.hero-content{position:relative;z-index:1;max-width:700px;padding:0 2rem}
+.hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(2.8rem,6.5vw,5.5rem);font-weight:300;margin-bottom:1.5rem;line-height:1.05;letter-spacing:-1px}
+.hero h1 em{font-style:italic;color:var(--gold);font-weight:400}
+.hero-sub{font-size:1rem;opacity:.4;max-width:440px;margin:0 auto 2.5rem;font-weight:200;line-height:1.8;letter-spacing:.5px}
+.counter{font-size:.75rem;color:var(--gold);letter-spacing:3px;text-transform:uppercase;margin-bottom:2.5rem;font-weight:400}
+.hero-cta{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+
+/* ABOUT SECTION */
+.about{padding:6rem 3.5rem;max-width:1200px;margin:0 auto}
+.about-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;margin-top:3rem}
+.about-card{padding:2.5rem;text-align:center}
+.about-card .icon{font-size:2rem;margin-bottom:1.5rem;display:block}
+.about-card h3{font-family:'Cormorant Garamond',serif;font-size:1.3rem;margin-bottom:.75rem;font-weight:500}
+.about-card p{font-size:.85rem;opacity:.4;line-height:1.8;font-weight:200}
+.about-numbers{display:flex;justify-content:center;gap:5rem;margin-top:4rem;flex-wrap:wrap}
+.about-num{text-align:center}
+.about-num .n{font-family:'Cormorant Garamond',serif;font-size:3rem;color:var(--gold);font-weight:300}
+.about-num p{font-size:.72rem;letter-spacing:2px;text-transform:uppercase;opacity:.35;margin-top:.25rem}
+
+/* SECTION */
+.section-header{text-align:center;padding:3rem 2rem 0}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.8rem,4vw,2.8rem);font-weight:300;letter-spacing:1px}
+.section-sub{opacity:.35;margin-top:.75rem;font-weight:200;font-size:.9rem}
+
+/* DEALS */
+.deals-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.5rem;padding:2rem 3.5rem}
+.deal-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.25rem}
+.deal-card h3{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:500;line-height:1.3}
+.roi{color:var(--gold);font-weight:500;font-size:1.3rem;font-family:'Cormorant Garamond',serif}
+.deal-meta{display:flex;justify-content:space-between;font-size:.78rem;opacity:.35;margin-bottom:.75rem;font-weight:300}
+.progress-bar{width:100%;height:2px;background:rgba(255,255,255,.06);border-radius:1px;margin-bottom:.75rem;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--gold3),var(--gold),var(--gold2));border-radius:1px;transition:width 1.5s cubic-bezier(.16,1,.3,1)}
+.filter-bar{display:flex;gap:1rem;padding:1.5rem 3.5rem;flex-wrap:wrap;align-items:center}
+.filter-bar select{padding:.55rem 2rem .55rem 1rem;background:rgba(255,255,255,.025);border:1px solid var(--border);border-radius:var(--radiusSm);color:var(--text);font-size:.78rem;font-family:'Inter',sans-serif;font-weight:300;letter-spacing:.5px}
+
+/* EXPERIENCES */
+.exp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:1.5rem;padding:2rem 3.5rem}
+.exp-card{border-radius:var(--radius);overflow:hidden;position:relative;height:320px;cursor:pointer;transition:all .6s cubic-bezier(.16,1,.3,1)}.exp-card:hover{transform:translateY(-4px);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.exp-bg{width:100%;height:100%;position:absolute;inset:0;transition:transform .6s}.exp-card:hover .exp-bg{transform:scale(1.03)}
+.exp-gradient{position:absolute;bottom:0;left:0;right:0;height:75%;background:linear-gradient(transparent,rgba(26,31,54,.97));padding:2rem;display:flex;flex-direction:column;justify-content:flex-end}
+.exp-card h3{font-family:'Cormorant Garamond',serif;font-size:1.5rem;margin-bottom:.75rem;font-weight:400}
+.exp-meta{display:flex;gap:1.5rem;font-size:.78rem;opacity:.5;font-weight:300}
+.exp-tag{position:absolute;top:1.25rem;right:1.25rem;padding:.35rem 1rem;background:rgba(0,196,204,.15);border:1px solid rgba(0,196,204,.2);border-radius:20px;font-size:.68rem;color:var(--gold);letter-spacing:1px;backdrop-filter:blur(10px)}
+.fab{position:fixed;bottom:6rem;right:2rem;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold3));color:var(--bg);border:none;font-size:1.6rem;cursor:pointer;z-index:999;box-shadow:0 4px 25px rgba(0,196,204,.25);transition:all .3s;display:none}.fab:hover{transform:scale(1.1) rotate(90deg);box-shadow:0 6px 35px rgba(0,196,204,.4)}
+
+/* EXPERIENCE DETAIL */
+.exp-detail{padding:0 3.5rem 3rem}
+.exp-hero{height:50vh;border-radius:var(--radius);overflow:hidden;position:relative;margin-bottom:2.5rem}
+.exp-hero-bg{width:100%;height:100%;position:absolute;inset:0}
+.exp-hero-overlay{position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(26,31,54,.95));display:flex;flex-direction:column;justify-content:flex-end;padding:3rem}
+.exp-hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,4vw,3.5rem);font-weight:300;margin-bottom:.5rem}
+.exp-detail-grid{display:grid;grid-template-columns:2fr 1fr;gap:2rem}
+.exp-detail-body{font-size:.9rem;line-height:2;opacity:.55;font-weight:200}
+.exp-detail-body h3{font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--text);opacity:1;margin:2rem 0 1rem;font-weight:500}
+.exp-sidebar .stat-box{margin-bottom:1.5rem}
+.stat-label{font-size:.68rem;letter-spacing:2px;text-transform:uppercase;opacity:.3;margin-bottom:.35rem}
+.stat-val{font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:var(--gold);font-weight:400}
+
+/* CREATE EXPERIENCE MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:3000;padding:2rem}.modal-overlay.open{display:flex}
+.modal{max-width:560px;width:100%;max-height:90vh;overflow-y:auto;padding:2.5rem}
+.modal h2{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:400;margin-bottom:.5rem}
+.modal .light{margin-bottom:2rem;font-size:.85rem}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.form-group{margin-bottom:1rem}
+.form-group label{display:block;font-size:.72rem;letter-spacing:1.5px;text-transform:uppercase;opacity:.35;margin-bottom:.5rem}
+
+/* CONNECT */
+.connect-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.5rem;padding:2rem 3.5rem}
+.member-card{text-align:center;padding:2.5rem 2rem;cursor:pointer;transition:all .5s cubic-bezier(.16,1,.3,1)}
+.member-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,196,204,.08)}
+.member-card .shared-tags{display:flex;flex-wrap:wrap;gap:.35rem;justify-content:center;margin-top:.75rem}
+.member-card .shared-tags span{padding:.15rem .5rem;border:1px solid var(--border);border-radius:12px;font-size:.65rem;opacity:.5}
+/* MEMBER DETAIL MODAL */
+.member-modal{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:3000;padding:2rem}.member-modal.open{display:flex}
+.member-detail{max-width:600px;width:100%;max-height:90vh;overflow-y:auto;padding:2.5rem}
+.md-header{display:flex;align-items:center;gap:1.5rem;margin-bottom:2rem}
+.md-avatar{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold3));display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-family:'Cormorant Garamond',serif;color:#fff;font-weight:600;flex-shrink:0}
+.md-info h2{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:500}
+.md-info p{opacity:.4;font-size:.82rem}
+.md-compat{display:flex;align-items:center;gap:1.5rem;padding:1.5rem;background:rgba(0,196,204,.04);border-radius:var(--radiusSm);margin-bottom:1.5rem}
+.md-compat-ring{position:relative;width:70px;height:70px;flex-shrink:0}
+.md-compat-ring svg{transform:rotate(-90deg)}
+.md-compat-ring .pct{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:1rem;font-weight:600;color:var(--gold);font-family:'Cormorant Garamond',serif}
+.md-reasons{flex:1}
+.md-reasons p{font-size:.82rem;opacity:.55;line-height:1.7}
+.md-section{margin-bottom:1.5rem}
+.md-section h4{font-size:.68rem;letter-spacing:2px;text-transform:uppercase;opacity:.3;margin-bottom:.75rem}
+.md-tags{display:flex;flex-wrap:wrap;gap:.4rem}
+.md-tags span{padding:.3rem .75rem;border:1px solid var(--border);border-radius:20px;font-size:.75rem}
+.md-tags span.shared{border-color:var(--gold);color:var(--gold);background:rgba(0,196,204,.06)}
+.avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold3));display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-family:'Cormorant Garamond',serif;margin:0 auto 1.25rem;color:var(--bg);font-weight:600;letter-spacing:1px;border:2px solid rgba(0,196,204,.15)}
+.compat-ring{position:relative;width:80px;height:80px;margin:1rem auto}
+.compat-ring svg{transform:rotate(-90deg)}
+.compat-ring .pct{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:.85rem;font-weight:500;color:var(--gold);font-family:'Cormorant Garamond',serif;font-size:1.1rem}
+.member-card h3{font-family:'Cormorant Garamond',serif;font-size:1.15rem;margin-bottom:.25rem;font-weight:500}
+.member-role{font-size:.75rem;opacity:.3;margin-bottom:.75rem;font-weight:300}
+.match-reasons{text-align:left;font-size:.75rem;opacity:.4;line-height:1.8;font-weight:200}
+.loading-overlay{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5rem;text-align:center}
+.spinner{width:36px;height:36px;border:1.5px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tooltip{position:relative;display:inline-block}.tooltip .tt{visibility:hidden;position:absolute;bottom:130%;left:50%;transform:translateX(-50%);background:var(--bg3);border:1px solid var(--border);padding:.75rem 1rem;border-radius:var(--radiusSm);font-size:.75rem;width:230px;text-align:left;z-index:10;opacity:0;transition:.3s;line-height:1.6;font-weight:300}.tooltip:hover .tt{visibility:visible;opacity:1}
+
+/* PORTFOLIO */
+.dashboard{display:grid;grid-template-columns:300px 1fr 300px;gap:1.5rem;padding:2rem 3.5rem;min-height:calc(100vh - 80px)}
+.dash-col{display:flex;flex-direction:column;gap:1.5rem}
+.profile-card{text-align:center}
+.avatar-lg{width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold3));display:flex;align-items:center;justify-content:center;font-size:1.7rem;font-family:'Cormorant Garamond',serif;margin:0 auto 1.25rem;color:var(--bg);font-weight:600;letter-spacing:1px;border:2px solid rgba(0,196,204,.15)}
+.wealth-dots{display:flex;justify-content:center;gap:5px;margin:.75rem 0}
+.wdot{width:7px;height:7px;border-radius:50%;background:rgba(0,196,204,.12)}.wdot.on{background:var(--gold)}
+.tags{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;margin-top:1rem}
+.tags span{padding:.2rem .65rem;border:1px solid var(--border);border-radius:20px;font-size:.68rem;letter-spacing:.5px;font-weight:300}
+.card-title{font-family:'Cormorant Garamond',serif;font-size:1.1rem;margin-bottom:1.25rem;font-weight:500}
+.stat-row{display:flex;justify-content:space-between;padding:.6rem 0;border-bottom:1px solid rgba(0,196,204,.06);font-size:.82rem;font-weight:300}.stat-row:last-child{border:none}
+.stat-val2{color:var(--gold);font-weight:500}
+
+/* ADMIN */
+.admin-table{width:100%;border-collapse:collapse;font-size:.8rem}
+.admin-table th,.admin-table td{padding:.75rem;text-align:left;border-bottom:1px solid rgba(0,196,204,.06)}
+.admin-table th{color:var(--gold);text-transform:uppercase;letter-spacing:1.5px;font-size:.68rem;font-weight:500}
+.badge{padding:.2rem .65rem;border-radius:20px;font-size:.68rem;display:inline-block;font-weight:400}
+.badge-pending{background:rgba(0,196,204,.1);color:var(--gold)}
+.badge-approved{background:rgba(72,187,120,.1);color:#48BB78}
+.badge-rejected{background:rgba(229,62,62,.1);color:#E53E3E}
+.admin-actions{display:flex;gap:.4rem}
+.admin-actions button{padding:.3rem .65rem;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;font-size:.75rem;transition:all .3s}.admin-actions button:hover{border-color:var(--gold);color:var(--gold)}
+
+/* CHAT */
+.chat-btn{position:fixed;bottom:2rem;right:2rem;width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold3));color:var(--bg);border:none;font-size:1.2rem;cursor:pointer;z-index:1001;box-shadow:0 4px 30px rgba(0,196,204,.2);transition:all .4s;display:none}.chat-btn:hover{transform:scale(1.08);box-shadow:0 6px 40px rgba(0,196,204,.3)}
+.chat-panel{position:fixed;bottom:5.5rem;right:2rem;width:380px;max-height:500px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);z-index:1001;display:none;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3)}.chat-panel.open{display:flex}
+.chat-hdr{padding:1.25rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.chat-hdr h4{font-family:'Cormorant Garamond',serif;color:var(--gold);font-size:1.05rem;font-weight:500}
+.chat-msgs{flex:1;padding:1rem;overflow-y:auto;max-height:340px;display:flex;flex-direction:column;gap:.75rem}
+.chat-msg{padding:.75rem 1rem;border-radius:var(--radiusSm);font-size:.8rem;max-width:85%;line-height:1.7;font-weight:300}
+.chat-msg.ai{background:rgba(0,196,204,.05);border:1px solid var(--border);align-self:flex-start}
+.chat-msg.user{background:rgba(255,255,255,.04);align-self:flex-end}
+.chat-row{display:flex;padding:.75rem;border-top:1px solid var(--border);gap:.5rem}
+.chat-row input{flex:1;padding:.6rem .85rem;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:.8rem;outline:none;font-family:'Inter',sans-serif;font-weight:300}.chat-row input:focus{border-color:var(--gold)}
+.chat-row button{background:linear-gradient(135deg,var(--gold),var(--gold3));color:#fff;border:none;border-radius:8px;padding:.5rem 1rem;cursor:pointer;font-size:.78rem;font-weight:500}
+
+/* ONBOARDING / AUTH */
+#authScreen{position:fixed;inset:0;background:var(--bg);z-index:2000;display:flex;align-items:center;justify-content:center;overflow-y:auto}
+.ob-wrap{max-width:500px;width:90%;text-align:center;padding:2rem 0}
+.ob-logo{margin-bottom:3rem;animation:logoIn 1.2s cubic-bezier(.16,1,.3,1)}
+@keyframes logoIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.ob-step{display:none;animation:stepIn .5s cubic-bezier(.16,1,.3,1)}.ob-step.active{display:block}
+@keyframes stepIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+.ob-title{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:300;margin-bottom:.5rem}
+.ob-sub{opacity:.35;font-size:.85rem;margin-bottom:2rem;font-weight:200}
+.ob-dots{display:flex;gap:.5rem;justify-content:center;margin-bottom:2.5rem}
+.ob-dot{width:40px;height:2px;border-radius:1px;background:rgba(0,196,204,.1);transition:.5s}.ob-dot.done{background:var(--gold)}.ob-dot.cur{background:var(--gold);width:60px}
+.ob-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1.5rem}
+.ob-opt{padding:1.25rem 1rem;border:1px solid var(--border);border-radius:var(--radiusSm);cursor:pointer;transition:all .4s;font-size:.85rem;text-align:center;font-weight:300}
+.ob-opt:hover{border-color:rgba(0,196,204,.3)}
+.ob-opt.sel{border-color:var(--gold);background:var(--goldGlow);color:var(--gold)}
+.ob-opt .ob-ico{font-size:1.4rem;margin-bottom:.5rem;display:block}
+.form-btns{display:flex;gap:1rem;justify-content:center;margin-top:2rem}
+.mb1{margin-bottom:1rem}
+
+/* WELCOME */
+.welcome{position:fixed;inset:0;background:var(--bg);z-index:2500;display:none;align-items:center;justify-content:center;text-align:center;flex-direction:column}.welcome.on{display:flex}
+.welcome-ring{width:80px;height:80px;border-radius:50%;border:1.5px solid var(--gold);display:flex;align-items:center;justify-content:center;margin:0 auto 2rem;animation:popIn .6s cubic-bezier(.16,1,.3,1)}
+@keyframes popIn{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.welcome-stats{display:flex;justify-content:center;gap:4rem;margin:2rem 0;flex-wrap:wrap}
+.ws-num{font-family:'Cormorant Garamond',serif;font-size:2.8rem;color:var(--gold);font-weight:300}
+.ws-label{font-size:.72rem;opacity:.35;letter-spacing:1.5px;text-transform:uppercase;margin-top:.25rem}
+
+/* RESPONSIVE */
+/* AUTH SCREEN */
+#authScreen{position:fixed;inset:0;background:var(--bg);z-index:2000;display:flex;align-items:center;justify-content:center;overflow-y:auto}
+.auth-wrap{max-width:480px;width:90%;text-align:center;padding:2rem 0}
+.auth-tabs{display:flex;justify-content:center;gap:0;margin-bottom:2.5rem;border:1px solid var(--border);border-radius:var(--radiusSm);overflow:hidden}
+.auth-tab{flex:1;padding:.85rem;font-size:.72rem;letter-spacing:2px;text-transform:uppercase;cursor:pointer;background:transparent;color:var(--text2);transition:all .3s;border:none;font-family:'Inter',sans-serif;font-weight:400}
+.auth-tab.active{background:var(--goldGlow);color:var(--gold);border-color:var(--gold)}
+.auth-panel{display:none;animation:stepIn .4s cubic-bezier(.16,1,.3,1)}.auth-panel.active{display:block}
+.auth-divider{display:flex;align-items:center;gap:1rem;margin:1.5rem 0;opacity:.2}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--gold)}
+/* PENDING SCREEN */
+.pending-screen{position:fixed;inset:0;background:var(--bg);z-index:2000;display:none;align-items:center;justify-content:center;text-align:center;flex-direction:column;padding:2rem}.pending-screen.on{display:flex}
+.pending-icon{width:100px;height:100px;border-radius:50%;border:1.5px solid var(--gold);display:flex;align-items:center;justify-content:center;margin:0 auto 2rem;font-size:2.5rem}
+/* CONTROL ROOM */
+.cr-header{display:flex;justify-content:space-between;align-items:center;padding:1.5rem 3.5rem;border-bottom:1px solid var(--border)}
+.cr-header h2{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:1.5rem}
+.cr-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;padding:2rem 3.5rem}
+.cr-stat{text-align:center;padding:2rem}
+.cr-stat .n{font-family:'Cormorant Garamond',serif;font-size:2.5rem;color:var(--gold);font-weight:300}
+.cr-stat p{font-size:.72rem;letter-spacing:2px;text-transform:uppercase;opacity:.3;margin-top:.5rem}
+.cr-tabs{display:flex;gap:0;padding:0 3.5rem;border-bottom:1px solid var(--border)}
+.cr-tab{padding:1rem 2rem;font-size:.72rem;letter-spacing:2px;text-transform:uppercase;cursor:pointer;color:var(--text2);border-bottom:2px solid transparent;transition:all .3s;background:none;border-top:none;border-left:none;border-right:none;font-family:'Inter',sans-serif}.cr-tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+.cr-panel{display:none;padding:2rem 3.5rem}.cr-panel.active{display:block}
+.cr-user-detail{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem}
+.cr-user-detail .field{padding:.75rem 0;border-bottom:1px solid rgba(0,196,204,.06)}
+.cr-user-detail .field-label{font-size:.68rem;letter-spacing:1.5px;text-transform:uppercase;opacity:.3;margin-bottom:.25rem}
+.cr-user-detail .field-val{font-size:.9rem}
+.user-row{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;border-bottom:1px solid rgba(0,196,204,.06);transition:background .3s;cursor:pointer}.user-row:hover{background:rgba(0,196,204,.03)}
+.user-row .user-info{display:flex;align-items:center;gap:1rem}
+.user-row .user-info .mini-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold3));display:flex;align-items:center;justify-content:center;font-size:.65rem;color:var(--bg);font-family:'Cormorant Garamond',serif;font-weight:600}
+.user-row .user-name{font-weight:400;font-size:.9rem}
+.user-row .user-email{font-size:.75rem;opacity:.3}
+.user-actions{display:flex;gap:.5rem}
+.user-actions button{padding:.4rem 1rem;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;font-size:.72rem;letter-spacing:1px;transition:all .3s;font-family:'Inter',sans-serif}
+.user-actions .approve:hover{border-color:#48BB78;color:#48BB78}
+.user-actions .reject:hover{border-color:#E53E3E;color:#E53E3E}
+.user-expand{display:none;padding:1rem 1.5rem 1.5rem;border-bottom:1px solid rgba(0,196,204,.06);background:rgba(0,196,204,.015)}
+.user-expand.open{display:block}
+.logout-btn{padding:.4rem 1.2rem;border:1px solid rgba(0,196,204,.2);border-radius:8px;background:transparent;color:var(--text2);cursor:pointer;font-size:.72rem;letter-spacing:1.5px;font-family:'Inter',sans-serif;transition:all .3s}.logout-btn:hover{border-color:var(--gold);color:var(--gold)}
+@media(max-width:1024px){.dashboard{grid-template-columns:1fr}.exp-detail-grid{grid-template-columns:1fr}.cr-stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:768px){nav{padding:.75rem 1.5rem}.nav-links{gap:1.5rem}.nav-links a{font-size:.65rem;letter-spacing:1.5px}.deals-grid,.exp-grid,.connect-grid{padding:1.5rem}.filter-bar{padding:1rem 1.5rem}.about-grid{grid-template-columns:1fr}.about-numbers{gap:2.5rem}.hero h1{font-size:2.5rem}.chat-panel{width:calc(100% - 2rem);right:1rem}.ob-grid{grid-template-columns:1fr}.exp-detail{padding:0 1.5rem 2rem}.form-row{grid-template-columns:1fr}.about{padding:4rem 1.5rem}.cr-stats{grid-template-columns:1fr}.cr-tabs{padding:0 1.5rem;overflow-x:auto}.cr-panel{padding:1.5rem}.cr-header{padding:1rem 1.5rem;flex-wrap:wrap;gap:1rem}}
+</style>
+</head>
+<body>
+
+<!-- SVG LOGO DEFINITION -->
+<svg style="display:none">
+<defs>
+<linearGradient id="gld" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#4DD9E0"/><stop offset="40%" stop-color="#00C4CC"/><stop offset="100%" stop-color="#0097A7"/></linearGradient>
+<linearGradient id="gldV" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#4DD9E0"/><stop offset="100%" stop-color="#0097A7"/></linearGradient>
+</defs>
+<symbol id="crewLogo" viewBox="0 0 320 70">
+<!-- Ornate shield -->
+<path d="M35 2 L62 13 C63 13.5 64 14.5 64 16 L64 36 C64 50 50 60 35 65 C20 60 6 50 6 36 L6 16 C6 14.5 7 13.5 8 13 Z" fill="none" stroke="url(#gld)" stroke-width="1.2"/>
+<path d="M35 7 L58 16 L58 36 C58 47 47 56 35 60 C23 56 12 47 12 36 L12 16 Z" fill="rgba(0,196,204,0.04)"/>
+<!-- Inner ornament lines -->
+<path d="M20 16 L35 12 L50 16" fill="none" stroke="url(#gld)" stroke-width="0.5" opacity="0.4"/>
+<path d="M18 46 L35 50 L52 46" fill="none" stroke="url(#gld)" stroke-width="0.5" opacity="0.3"/>
+<!-- Crown -->
+<path d="M22 32 L25.5 22 L29.5 28 L35 18 L40.5 28 L44.5 22 L48 32" fill="none" stroke="url(#gld)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M22 32 L48 32" stroke="url(#gld)" stroke-width="1.3"/>
+<!-- Crown jewels -->
+<circle cx="35" cy="21" r="1.5" fill="url(#gld)"/>
+<circle cx="26" cy="26" r="1" fill="url(#gld)" opacity="0.6"/>
+<circle cx="44" cy="26" r="1" fill="url(#gld)" opacity="0.6"/>
+<!-- Diamond pendant -->
+<path d="M35 35 L38.5 39 L35 43 L31.5 39 Z" fill="url(#gld)" opacity="0.5"/>
+<path d="M35 35 L38.5 39 L35 43 L31.5 39 Z" fill="none" stroke="url(#gld)" stroke-width="0.6"/>
+<!-- Laurel left -->
+<path d="M14 20 C10 24 10 30 14 34" fill="none" stroke="url(#gld)" stroke-width="0.5" opacity="0.3"/>
+<path d="M11 22 C8 26 8 30 11 33" fill="none" stroke="url(#gld)" stroke-width="0.4" opacity="0.2"/>
+<!-- Laurel right -->
+<path d="M56 20 C60 24 60 30 56 34" fill="none" stroke="url(#gld)" stroke-width="0.5" opacity="0.3"/>
+<path d="M59 22 C62 26 62 30 59 33" fill="none" stroke="url(#gld)" stroke-width="0.4" opacity="0.2"/>
+<!-- Text -->
+<text x="82" y="34" font-family="Cormorant Garamond,serif" font-size="36" font-weight="600" fill="url(#gld)" letter-spacing="12">CREW</text>
+<text x="82" y="52" font-family="Inter,sans-serif" font-size="7" fill="#FFFFFF" opacity="0.3" letter-spacing="5" font-weight="300">PRIVATE MEMBERSHIP CLUB</text>
+<!-- Decorative line under text -->
+<line x1="82" y1="57" x2="230" y2="57" stroke="url(#gld)" stroke-width="0.3" opacity="0.2"/>
+</symbol>
+<symbol id="crewLogoSm" viewBox="0 0 180 44">
+<path d="M22 1 L40 8 C40.5 8.2 41 9 41 9.5 L41 23 C41 32 32 38 22 42 C12 38 3 32 3 23 L3 9.5 C3 9 3.5 8.2 4 8 Z" fill="none" stroke="url(#gld)" stroke-width="1"/>
+<path d="M14 21 L17 14 L20 18 L22 12 L24 18 L27 14 L30 21" fill="none" stroke="url(#gld)" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="14" y1="21.5" x2="30" y2="21.5" stroke="url(#gld)" stroke-width="1"/>
+<circle cx="22" cy="14.5" r="1" fill="url(#gld)"/>
+<path d="M22 24 L24 26.5 L22 29 L20 26.5 Z" fill="url(#gld)" opacity="0.4"/>
+<text x="50" y="27" font-family="Cormorant Garamond,serif" font-size="24" font-weight="600" fill="url(#gld)" letter-spacing="8">CREW</text>
+</symbol>
+</svg>
+
+<!-- AUTH SCREEN -->
+<div id="authScreen">
+<div class="auth-wrap">
+<div class="ob-logo"><svg width="280" height="70"><use href="#crewLogo"/></svg></div>
+<div class="auth-tabs">
+<button class="auth-tab active" onclick="showAuthTab('login')">Member Login</button>
+<button class="auth-tab" onclick="showAuthTab('apply')">Join Waitlist</button>
+</div>
+
+<!-- LOGIN PANEL -->
+<div class="auth-panel active" id="authLogin">
+<input class="input mb1" id="loginUser" placeholder="Username or Email">
+<input class="input mb1" id="loginPass" type="password" placeholder="Password">
+<div class="form-btns"><button class="btn btn-gold" onclick="doLogin()">Sign In</button></div>
+<p style="margin-top:1.5rem;font-size:.78rem;opacity:.25">Members only. Apply to join the waitlist.</p>
+</div>
+
+<!-- APPLY / WAITLIST PANEL -->
+<div class="auth-panel" id="authApply">
+<div class="ob-dots" id="obDots"></div>
+<div class="ob-step active" data-ob="0">
+<h2 class="ob-title">Apply to CREW</h2>
+<p class="ob-sub">Tell us about yourself</p>
+<input class="input mb1" id="obName" placeholder="Full Name">
+<input class="input mb1" id="obEmail" type="email" placeholder="Email Address">
+<input class="input mb1" id="obPhone" placeholder="Phone Number">
+<input class="input mb1" id="obLinkedin" placeholder="LinkedIn URL">
+<div class="form-btns"><button class="btn btn-gold" onclick="obNext()">Continue</button></div>
+</div>
+<div class="ob-step" data-ob="1">
+<h2 class="ob-title">Professional Background</h2>
+<p class="ob-sub">Help us understand your profile</p>
+<input class="input mb1" id="obRole" placeholder="Title & Company">
+<input class="input mb1" id="obLocation" placeholder="City (e.g. Milan, Paris)">
+<input class="input mb1" id="obIndustry" placeholder="Industry (e.g. Finance, Tech, Hospitality)">
+<div class="form-btns"><button class="btn btn-sm" onclick="obPrev()">Back</button><button class="btn btn-gold" onclick="obNext()">Continue</button></div>
+</div>
+<div class="ob-step" data-ob="2">
+<h2 class="ob-title">Investment Capacity</h2>
+<p class="ob-sub">Select your net worth range</p>
+<div class="ob-grid" id="wealthGrid">
+<div class="ob-opt" onclick="obSel(this,'w')" data-value="€500K–€1M"><span class="ob-ico">◈</span>€500K – €1M</div>
+<div class="ob-opt" onclick="obSel(this,'w')" data-value="€1M–€5M"><span class="ob-ico">◈◈</span>€1M – €5M</div>
+<div class="ob-opt" onclick="obSel(this,'w')" data-value="€5M–€25M"><span class="ob-ico">◈◈◈</span>€5M – €25M</div>
+<div class="ob-opt" onclick="obSel(this,'w')" data-value="€25M+"><span class="ob-ico">♦</span>€25M+</div>
+</div>
+<div class="form-btns"><button class="btn btn-sm" onclick="obPrev()">Back</button><button class="btn btn-gold" onclick="obNext()">Continue</button></div>
+</div>
+<div class="ob-step" data-ob="3">
+<h2 class="ob-title">Your Passions</h2>
+<p class="ob-sub">Select everything that resonates</p>
+<div class="ob-grid" id="intGrid">
+<div class="ob-opt" onclick="obTog(this)" data-value="Sailing"><span class="ob-ico">⛵</span>Sailing</div>
+<div class="ob-opt" onclick="obTog(this)" data-value="Real Estate"><span class="ob-ico">🏛</span>Real Estate</div>
+<div class="ob-opt" onclick="obTog(this)" data-value="Fine Dining"><span class="ob-ico">🍷</span>Fine Dining</div>
+<div class="ob-opt" onclick="obTog(this)" data-value="Travel"><span class="ob-ico">✈</span>Travel</div>
+<div class="ob-opt" onclick="obTog(this)" data-value="Investments"><span class="ob-ico">📈</span>Investments</div>
+<div class="ob-opt" onclick="obTog(this)" data-value="Art"><span class="ob-ico">🎨</span>Art</div>
+</div>
+<div class="form-btns"><button class="btn btn-sm" onclick="obPrev()">Back</button><button class="btn btn-gold" onclick="obNext()">Continue</button></div>
+</div>
+<div class="ob-step" data-ob="4">
+<h2 class="ob-title">Why CREW?</h2>
+<p class="ob-sub">What unique perspective do you bring?</p>
+<textarea class="input" id="obWhy" placeholder="Tell us why you'd be a great addition..."></textarea>
+<div class="form-btns"><button class="btn btn-sm" onclick="obPrev()">Back</button><button class="btn btn-gold" onclick="submitApplication()">Submit Application</button></div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- PENDING APPROVAL SCREEN -->
+<div class="pending-screen" id="pendingScreen">
+<div class="pending-icon">⏳</div>
+<h2 class="serif" style="font-size:2.2rem;font-weight:300;margin-bottom:.75rem">Application Under Review</h2>
+<p style="opacity:.4;max-width:400px;font-weight:200;line-height:1.8;margin-bottom:1rem">Thank you for applying to CREW. Our membership committee is reviewing your profile. You'll receive access once approved.</p>
+<div class="divider"></div>
+<p style="opacity:.25;font-size:.82rem;margin-bottom:2rem" id="pendingName"></p>
+<button class="btn btn-sm" onclick="logoutUser()">Sign Out</button>
+</div>
+
+<!-- ADMIN CONTROL ROOM -->
+<div id="controlRoom" style="display:none;min-height:100vh;background:var(--bg)">
+<div class="cr-header">
+<div style="display:flex;align-items:center;gap:1.5rem">
+<svg width="140" height="36" style="cursor:pointer"><use href="#crewLogoSm"/></svg>
+<span style="font-size:.68rem;letter-spacing:2px;text-transform:uppercase;opacity:.3;border-left:1px solid var(--border);padding-left:1.5rem">Control Room</span>
+</div>
+<button class="logout-btn" onclick="logoutUser()">Logout</button>
+</div>
+<div class="cr-stats" id="crStats"></div>
+<div class="cr-tabs">
+<button class="cr-tab active" onclick="showCrTab('waitlist')">Waitlist</button>
+<button class="cr-tab" onclick="showCrTab('approved')">Approved Members</button>
+<button class="cr-tab" onclick="showCrTab('rejected')">Rejected</button>
+<button class="cr-tab" onclick="showCrTab('all')">All Users</button>
+</div>
+<div class="cr-panel active" id="crWaitlist"></div>
+<div class="cr-panel" id="crApproved"></div>
+<div class="cr-panel" id="crRejected"></div>
+<div class="cr-panel" id="crAll"></div>
+<div style="padding:1.5rem 3.5rem"><button class="btn btn-sm" onclick="exportCSV()">Export All as CSV</button></div>
+</div>
+
+<!-- NAV -->
+<nav id="mainNav" style="display:none">
+<svg width="160" height="40" style="cursor:pointer" onclick="navigate('home')"><use href="#crewLogoSm"/></svg>
+<div class="nav-right">
+<div class="nav-links">
+<a onclick="navigate('home')" data-page="home" class="active">Home</a>
+<a onclick="navigate('deals')" data-page="deals">Deals</a>
+<a onclick="navigate('experiences')" data-page="experiences">Experiences</a>
+<a onclick="navigate('connect')" data-page="connect">Connect</a>
+<a onclick="navigate('portfolio')" data-page="portfolio">Portfolio</a>
+</div>
+<div class="nav-avatar" id="navAv"></div>
+<button class="logout-btn" onclick="logoutUser()" style="margin-left:.5rem">Logout</button>
+<button class="hamburger" onclick="document.getElementById('mobileMenu').classList.toggle('open')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+</div>
+</nav>
+
+<!-- HOME -->
+<div id="home" class="page active">
+<div class="hero"><canvas id="heroCanvas"></canvas>
+<div class="hero-content fade-in">
+<h1>Where <em>Capital</em> Meets Character.</h1>
+<p class="hero-sub">An invitation-only collective of investors, founders, and tastemakers building wealth — and legacy — together.</p>
+<div class="counter" id="spotsCounter"></div>
+<div class="hero-cta"><button class="btn btn-gold" onclick="navigate('deals')">Explore Deals</button><button class="btn" onclick="navigate('connect')">Find Your Circle</button></div>
+</div></div>
+<div class="about fade-in">
+<h2 class="section-title" style="text-align:center">The CREW Difference</h2>
+<div class="divider"></div>
+<p style="text-align:center;max-width:600px;margin:0 auto;opacity:.4;font-weight:200;line-height:1.9;font-size:.92rem">CREW is a private membership platform for high-net-worth individuals who believe the best investments come through trusted relationships. We combine exclusive co-investment opportunities, curated experiences, and AI-powered networking to create a community where capital meets character.</p>
+<div class="about-grid">
+<div class="gc about-card fade-in"><span class="icon">💎</span><h3>Co-Invest</h3><p>Access vetted deals in hospitality, real estate, wine, and leisure across the Mediterranean — starting from €60K with projected returns of 9–22%.</p></div>
+<div class="gc about-card fade-in"><span class="icon">🌊</span><h3>Experience</h3><p>From Sardinia regattas to Barolo wine dinners, our curated calendar brings members together in settings money alone can't buy.</p></div>
+<div class="gc about-card fade-in"><span class="icon">🤝</span><h3>Connect</h3><p>Our AI analyzes 847 data signals to match you with members who share your interests, complement your expertise, and align with your vision.</p></div>
+</div>
+<div class="about-numbers fade-in">
+<div class="about-num"><div class="n">€4.2M</div><p>Capital Deployed</p></div>
+<div class="about-num"><div class="n">127</div><p>Active Members</p></div>
+<div class="about-num"><div class="n">16.4%</div><p>Avg. ROI</p></div>
+<div class="about-num"><div class="n">94%</div><p>Renewal Rate</p></div>
+</div>
+</div>
+</div>
+
+<!-- DEALS -->
+<div id="deals" class="page">
+<div class="section-header fade-in"><h2 class="section-title">Co-Investment Marketplace</h2><div class="divider"></div><p class="section-sub">Vetted opportunities across the Mediterranean</p></div>
+<div class="filter-bar"><select class="input" id="fCat" onchange="renderDeals()" style="width:auto"><option value="all">All Categories</option><option value="Hospitality">Hospitality</option><option value="Real Estate">Real Estate</option><option value="Leisure">Leisure</option><option value="Wine">Wine</option></select><select class="input" id="fRoi" onchange="renderDeals()" style="width:auto"><option value="0">All ROI</option><option value="10">10%+</option><option value="15">15%+</option><option value="20">20%+</option></select><select class="input" id="fTk" onchange="renderDeals()" style="width:auto"><option value="all">All Sizes</option><option value="u100">Under €100K</option><option value="100t500">€100K–€500K</option><option value="o500">€500K+</option></select></div>
+<div class="deals-grid" id="dealsGrid"></div></div>
+
+<!-- EXPERIENCES -->
+<div id="experiences" class="page">
+<div class="section-header fade-in"><h2 class="section-title">Curated Experiences</h2><div class="divider"></div><p class="section-sub">Moments that money alone can't buy</p></div>
+<div class="exp-grid" id="expGrid"></div></div>
+
+<!-- EXPERIENCE DETAIL -->
+<div id="expDetail" class="page"><div class="exp-detail" id="expDetailContent"></div></div>
+
+<!-- CONNECT -->
+<div id="connect" class="page">
+<div class="section-header fade-in"><h2 class="section-title">Your Inner Circle</h2><div class="divider"></div><p class="section-sub">AI-powered matching based on your unique profile</p></div>
+<div id="connectLoad" class="loading-overlay"><div class="spinner"></div><p style="margin-top:1.25rem;color:var(--gold);letter-spacing:2px;font-size:.78rem">Crew AI analyzing 847 signals...</p></div>
+<div class="connect-grid" id="connectGrid" style="display:none"></div></div>
+
+<!-- PORTFOLIO -->
+<div id="portfolio" class="page"><div class="dashboard" id="dashGrid"></div></div>
+
+<!-- FAB for creating experiences -->
+<button class="fab" id="fab" onclick="openCreateExp()">+</button>
+
+<!-- CREATE EXPERIENCE MODAL -->
+<div class="modal-overlay" id="createExpModal">
+<div class="gc modal">
+<h2 class="serif">Create Experience</h2>
+<p class="light" style="margin-bottom:2rem;font-size:.85rem">Add a new curated experience for members</p>
+<input class="input mb1" id="ceTitle" placeholder="Experience Title">
+<div class="form-row">
+<div class="form-group"><label>Date</label><input class="input" id="ceDate" placeholder="e.g. Jul 15–18, 2026"></div>
+<div class="form-group"><label>Price / Person</label><input class="input" id="cePrice" type="number" placeholder="e.g. 2400"></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label>Spots</label><input class="input" id="ceSpots" type="number" placeholder="e.g. 12"></div>
+<div class="form-group"><label>Category</label><select class="input" id="ceCat"><option>Sailing</option><option>Wine</option><option>Wellness</option><option>Ski</option><option>Art</option><option>Yacht</option></select></div>
+</div>
+<textarea class="input mb1" id="ceDesc" placeholder="Full description of the experience..."></textarea>
+<div class="form-row">
+<div class="form-group"><label>Itinerary</label><textarea class="input" id="ceItin" placeholder="Day 1: Arrival...&#10;Day 2: ..."></textarea></div>
+<div class="form-group"><label>What's Included</label><textarea class="input" id="ceIncl" placeholder="Private transfers&#10;5-star accommodation&#10;..."></textarea></div>
+</div>
+<div class="form-btns"><button class="btn btn-sm" onclick="closeCreateExp()">Cancel</button><button class="btn btn-gold" onclick="saveExp()">Create Experience</button></div>
+</div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toasts"></div>
+
+<!-- COMPARE BAR -->
+<div class="compare-bar" id="compareBar">
+<div class="compare-items" id="compareItems"></div>
+<div style="display:flex;gap:.75rem"><button class="btn btn-sm btn-gold" onclick="openCompare()">Compare</button><button class="btn btn-sm btn-danger" onclick="clearCompare()">Clear</button></div>
+</div>
+
+<!-- COMPARE MODAL -->
+<div class="compare-modal" id="compareModal" onclick="if(event.target===this)this.classList.remove('open')">
+<div id="compareContent"></div>
+</div>
+
+<!-- MESSAGE MODAL -->
+<div class="msg-modal" id="msgModal" onclick="if(event.target===this)this.classList.remove('open')">
+<div class="gc msg-box" id="msgBox"></div>
+</div>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+<a onclick="mNav('home')">Home</a><a onclick="mNav('deals')">Deals</a><a onclick="mNav('experiences')">Experiences</a><a onclick="mNav('connect')">Connect</a><a onclick="mNav('portfolio')">Portfolio</a>
+</div>
+
+<!-- MEMBER DETAIL MODAL -->
+<div class="member-modal" id="memberModal" onclick="if(event.target===this)this.classList.remove('open')">
+<div class="gc member-detail" id="memberDetail"></div>
+</div>
+
+<!-- CHAT -->
+<button class="chat-btn" id="chatBtn" onclick="toggleChat()">💬</button>
+<div class="chat-panel" id="chatPanel">
+<div class="chat-hdr"><h4 class="serif">Crew AI</h4><span style="cursor:pointer;opacity:.3;font-size:1.1rem" onclick="toggleChat()">✕</span></div>
+<div class="chat-msgs" id="chatMsgs"><div class="chat-msg ai">Welcome to Crew AI. Ask about deals, connections, your portfolio, or experiences.</div></div>
+<div class="chat-row"><input id="chatIn" placeholder="Ask Crew AI..." onkeydown="if(event.key==='Enter')sendChat()"><button onclick="sendChat()">Send</button></div>
+</div>
+<script>
+// ===== DATA =====
+const DEALS=[
+{title:"Palermo Airbnb Portfolio",location:"Palermo, Sicily",target:60000,roi:14,progress:72,spots:3,cat:"Hospitality"},
+{title:"Milano Wine Bar",location:"Milano, Lombardy",target:120000,roi:22,progress:58,spots:5,cat:"Hospitality"},
+{title:"Sicilia Coastal Villa",location:"Taormina, Sicily",target:450000,roi:9,progress:34,spots:8,cat:"Real Estate"},
+{title:"Portofino Marina Berths",location:"Portofino, Liguria",target:200000,roi:11,progress:81,spots:2,cat:"Real Estate"},
+{title:"Toscana Glamping Resort",location:"Maremma, Tuscany",target:380000,roi:18,progress:45,spots:6,cat:"Leisure"},
+{title:"Puglia Boutique Hotel",location:"Ostuni, Puglia",target:800000,roi:15,progress:23,spots:10,cat:"Hospitality"},
+{title:"Montalcino Vineyard",location:"Montalcino, Tuscany",target:250000,roi:12,progress:67,spots:4,cat:"Wine"},
+{title:"Superyacht Charter Co.",location:"Sardinia",target:1200000,roi:20,progress:15,spots:3,cat:"Leisure"}
+];
+const defaultExps=[
+{id:1,title:"Sardinia Regatta",date:"Jun 14–17, 2026",price:2400,spots:12,cat:"Sailing",color:"linear-gradient(135deg,#1a2d4a,#2C365E,#1a2540)",desc:"Four days of competitive sailing along Sardinia's Emerald Coast. Race aboard 50-foot yachts with professional skippers, enjoy waterfront dinners, and connect with fellow sailing enthusiasts in one of the Mediterranean's most exclusive settings.",itin:"Day 1: Welcome dinner at Porto Cervo Yacht Club\nDay 2: Morning race, afternoon coastal exploration\nDay 3: Full-day regatta with lunch at sea\nDay 4: Final race and awards ceremony",incl:"Professional skipper & crew\nAll meals & premium wines\nYacht Club membership (event)\nTransfers from Olbia airport\nPrize ceremony & gala dinner"},
+{id:2,title:"Barolo Wine Dinner",date:"Jul 8, 2026",price:890,spots:8,cat:"Wine",color:"linear-gradient(135deg,#2C365E,#3a4570,#1A1F36)",desc:"An intimate evening in the Langhe hills featuring a vertical tasting of Barolo vintages spanning three decades, paired with a seven-course dinner prepared by a Michelin-starred chef in a private 18th-century cellar.",itin:"18:00 Arrival & estate tour\n19:00 Vertical tasting: 1996–2020\n20:30 Seven-course paired dinner\n23:00 Grappa & cigars by firelight",incl:"Vertical tasting (8 vintages)\nSeven-course Michelin dinner\nPrivate cellar access\nSommelier-guided experience\nTransfers from Alba"},
+{id:3,title:"Marrakech Retreat",date:"Sep 20–24, 2026",price:3200,spots:6,cat:"Wellness",color:"linear-gradient(135deg,#1f2b4d,#2C365E,#161d38)",desc:"Five days of restoration at a private riad in the Medina. Daily yoga, hammam rituals, guided meditation, and curated excursions to the Atlas Mountains — designed for high-performers who need to decompress.",itin:"Day 1: Arrival, hammam & welcome dinner\nDay 2: Sunrise yoga, souk tour, cooking class\nDay 3: Atlas Mountains excursion\nDay 4: Spa day, sunset meditation\nDay 5: Farewell brunch",incl:"Private riad accommodation\nAll meals & experiences\nPersonal wellness guide\nAtlas Mountains 4x4 excursion\nAirport transfers"},
+{id:4,title:"Cortina Ski Weekend",date:"Dec 12–14, 2026",price:1800,spots:10,cat:"Ski",color:"linear-gradient(135deg,#1a2540,#2a3558,#141c32)",desc:"Three days in the Dolomites with private ski guides, après-ski at members-only lodges, and a Saturday evening gala dinner at a historic mountain refuge accessible only by snowcat.",itin:"Day 1: Arrival, equipment fitting, afternoon skiing\nDay 2: Full day guided skiing, gala dinner\nDay 3: Morning run, farewell lunch",incl:"5-star hotel accommodation\nPrivate ski guide\nAll lift passes\nGala dinner at mountain refuge\nSnowcat transfers"},
+{id:5,title:"Amalfi Yacht Day",date:"Aug 3, 2026",price:1200,spots:15,cat:"Yacht",color:"linear-gradient(135deg,#1a3040,#254050,#141e30)",desc:"A full day aboard a 72-foot sailing yacht along the Amalfi Coast. Swim in hidden coves, lunch in Positano, and watch the sunset from the water with a glass of local Falanghina.",itin:"09:00 Depart from Salerno\n11:00 Swimming stop at Li Galli islands\n13:00 Lunch in Positano\n15:00 Sail to Capri\n18:00 Sunset aperitivo\n20:00 Return to port",incl:"Full-day yacht charter\nGourmet lunch & all drinks\nSnorkeling equipment\nOnboard chef & crew\nPort transfers"},
+{id:6,title:"Rome Art Auction",date:"Oct 18, 2026",price:450,spots:20,cat:"Art",color:"linear-gradient(135deg,#252d4e,#2C365E,#1a2040)",desc:"An exclusive evening at a private palazzo hosting a curated auction of emerging Italian contemporary artists. Preview the collection with the curator, bid on works, and enjoy a post-auction dinner with the artists.",itin:"17:00 Private collection preview\n18:30 Curator-led tour\n19:30 Live auction\n21:00 Dinner with artists",incl:"Auction catalogue & preview\nExpert bidding guidance\nDinner with artists\nPalazzo access\nComplimentary prosecco reception"},
+{id:7,title:"Lake Como Villa Weekend",date:"May 23–25, 2026",price:2800,spots:8,cat:"Real Estate",color:"linear-gradient(135deg,#1a2845,#2a3860,#141e35)",desc:"Exclusive access to three private lakefront villas not on the market. Tour with architects, meet owners, enjoy private dinners on the terrace overlooking the lake. Ideal for investors scouting trophy properties.",itin:"Day 1: Arrival at Villa Balbianello, welcome aperitivo\nDay 2: Three villa tours with architects, lunch at Bellagio\nDay 3: Investment roundtable, farewell brunch",incl:"Luxury lakefront accommodation\nPrivate villa access & tours\nArchitect-guided walkthroughs\nAll meals & boat transfers\nInvestment portfolio briefing"},
+{id:8,title:"Monaco Grand Prix VIP",date:"May 25, 2026",price:5500,spots:4,cat:"Motorsport",color:"linear-gradient(135deg,#1e2a4c,#2C365E,#182040)",desc:"Watch the Monaco Grand Prix from a private terrace above the hairpin. Includes paddock access, driver meet-and-greet, and a black-tie gala dinner at the Hôtel de Paris with fellow CREW members.",itin:"10:00 Paddock access & pit lane walk\n12:00 Champagne brunch on terrace\n14:00 Race viewing from private terrace\n18:00 Driver meet-and-greet\n20:30 Black-tie gala dinner",incl:"Private terrace race viewing\nPaddock & pit lane access\nChampagne brunch & gala dinner\nHôtel de Paris accommodation\nHelicopter transfer from Nice"},
+{id:9,title:"Tuscan Harvest Experience",date:"Oct 5–8, 2026",price:1600,spots:10,cat:"Wine",color:"linear-gradient(135deg,#222c50,#2C365E,#1a2242)",desc:"Join the grape harvest at a 400-year-old estate in Chianti. Hands-on winemaking, truffle hunting with local guides, cooking classes with a Nonna, and evenings under the Tuscan stars.",itin:"Day 1: Estate tour, first harvest session, welcome dinner\nDay 2: Full harvest day, winemaking workshop\nDay 3: Truffle hunting, cooking class with Nonna\nDay 4: Olive oil tasting, farewell lunch",incl:"Farmhouse accommodation\nAll meals & local wines\nHarvest & winemaking experience\nTruffle hunting excursion\nPersonalized wine to take home"},
+{id:10,title:"Private Island Retreat — Greece",date:"Jul 20–24, 2026",price:4200,spots:6,cat:"Wellness",color:"linear-gradient(135deg,#1a2d50,#253a5e,#141d38)",desc:"Five days on a private island in the Cyclades. Yoga at sunrise, Mediterranean cuisine prepared by a private chef, freediving sessions, and complete digital detox in a setting of absolute privacy.",itin:"Day 1: Boat transfer, island orientation, sunset yoga\nDay 2: Freediving session, beach lunch, meditation\nDay 3: Sailing to neighboring island, snorkeling\nDay 4: Spa day, cooking with the chef\nDay 5: Sunrise ceremony, departure",incl:"Private island accommodation\nPersonal chef & all meals\nYoga & meditation instructor\nFreediving guide & equipment\nBoat transfers from Mykonos"},
+{id:11,title:"Bordeaux Château Tour",date:"Sep 12–14, 2026",price:1950,spots:8,cat:"Wine",color:"linear-gradient(135deg,#202a4e,#2C365E,#181f3a)",desc:"Three days visiting the most prestigious châteaux of Bordeaux. Private tastings at first-growth estates, barrel room access, and a grand dinner in a 17th-century château with the winemaker.",itin:"Day 1: Château Margaux & Latour private tastings\nDay 2: Saint-Émilion estates, barrel room experience\nDay 3: Grand dinner at Château Palmer, departure",incl:"5-star hotel in Saint-Émilion\nPrivate tastings at 6 estates\nBarrel room access\nGrand château dinner\nSommelier guide throughout"},
+{id:12,title:"Dubai Art & Design Week",date:"Nov 8–11, 2026",price:3800,spots:6,cat:"Art",color:"linear-gradient(135deg,#1e2848,#2C365E,#162040)",desc:"Exclusive access to Dubai's art and design scene. Private gallery tours, studio visits with emerging artists, VIP preview of Art Dubai, and a rooftop dinner curated by a celebrity chef.",itin:"Day 1: Alserkal Avenue gallery tour, welcome dinner\nDay 2: Artist studio visits, Art Dubai VIP preview\nDay 3: Design District tour, rooftop dinner\nDay 4: Private collection viewing, departure",incl:"5-star hotel accommodation\nVIP Art Dubai access\nPrivate gallery & studio tours\nAll meals & experiences\nLuxury transfers throughout"}
+];
+let EXP=JSON.parse(localStorage.getItem('crewExps')||'null');
+if(!EXP||EXP.length<12){EXP=defaultExps;localStorage.setItem('crewExps',JSON.stringify(EXP))}
+function saveExpsLS(){localStorage.setItem('crewExps',JSON.stringify(EXP))}
+
+const MEMBERS=[
+{name:"Alessandra Moretti",role:"Private Equity · Milan",interests:["Investments","Fine Dining","Art"],wealth:3,activity:9,loc:"Milan"},
+{name:"François Dubois",role:"Venture Capital · Paris",interests:["Investments","Sailing","Travel"],wealth:4,activity:8,loc:"Paris"},
+{name:"Isabella Ferrara",role:"Real Estate · Rome",interests:["Real Estate","Fine Dining","Travel"],wealth:2,activity:7,loc:"Rome"},
+{name:"Carlos Mendoza",role:"Family Office · Madrid",interests:["Investments","Sailing","Art"],wealth:4,activity:9,loc:"Madrid"},
+{name:"Giulia Bianchi",role:"Hospitality · Florence",interests:["Fine Dining","Travel","Art"],wealth:2,activity:6,loc:"Florence"},
+{name:"Pierre Laurent",role:"Wine Trading · Bordeaux",interests:["Fine Dining","Investments","Sailing"],wealth:3,activity:8,loc:"Bordeaux"},
+{name:"Sofia Castellano",role:"Architecture · Naples",interests:["Real Estate","Art","Travel"],wealth:2,activity:5,loc:"Naples"},
+{name:"Antoine Beaumont",role:"Shipping · Monaco",interests:["Sailing","Investments","Travel"],wealth:4,activity:9,loc:"Monaco"},
+{name:"Elena Rossi",role:"Fashion · Milan",interests:["Art","Fine Dining","Travel"],wealth:3,activity:7,loc:"Milan"},
+{name:"Diego Fernández",role:"Tech · Barcelona",interests:["Investments","Real Estate","Sailing"],wealth:3,activity:8,loc:"Barcelona"},
+{name:"Margaux Lefevre",role:"Art Dealer · Paris",interests:["Art","Fine Dining","Investments"],wealth:3,activity:6,loc:"Paris"},
+{name:"Luca Marchetti",role:"Winery Owner · Tuscany",interests:["Fine Dining","Investments","Real Estate"],wealth:2,activity:7,loc:"Tuscany"},
+{name:"Carmen Ruiz",role:"Luxury Travel · Marbella",interests:["Travel","Sailing","Fine Dining"],wealth:2,activity:8,loc:"Marbella"},
+{name:"Raphael Fontaine",role:"Banking · Geneva",interests:["Investments","Sailing","Real Estate"],wealth:4,activity:9,loc:"Geneva"},
+{name:"Valentina Conti",role:"Interior Design · Rome",interests:["Art","Real Estate","Fine Dining"],wealth:2,activity:5,loc:"Rome"},
+{name:"Hugo Martins",role:"Hospitality · Lisbon",interests:["Fine Dining","Travel","Real Estate"],wealth:2,activity:6,loc:"Lisbon"},
+{name:"Chiara De Luca",role:"Biotech · Zurich",interests:["Investments","Travel","Art"],wealth:3,activity:7,loc:"Zurich"},
+{name:"Jean-Marc Olivier",role:"Yachting · Cannes",interests:["Sailing","Travel","Investments"],wealth:3,activity:8,loc:"Cannes"},
+{name:"Beatrice Gallo",role:"Publishing · Milan",interests:["Art","Fine Dining","Travel"],wealth:2,activity:5,loc:"Milan"},
+{name:"Mateo Alvarez",role:"Crypto · Ibiza",interests:["Investments","Travel","Sailing"],wealth:3,activity:9,loc:"Ibiza"}
+];
+let USER=JSON.parse(localStorage.getItem('crewUser')||'null');
+const wMap={"€500K–€1M":1,"€1M–€5M":2,"€5M–€25M":3,"€25M+":4};
+
+// ===== AUTH =====
+const ADMIN_USER='simo.carretta',ADMIN_PASS='1234';
+let isAdmin=false;
+function showAuthTab(tab){
+document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active'));
+document.querySelectorAll('.auth-panel').forEach(p=>p.classList.remove('active'));
+document.querySelector(`.auth-tab:${tab==='login'?'first':'last'}-child`).classList.add('active');
+document.getElementById(tab==='login'?'authLogin':'authApply').classList.add('active');
+}
+function doLogin(){
+const u=document.getElementById('loginUser').value.trim(),p=document.getElementById('loginPass').value;
+if(u===ADMIN_USER&&p===ADMIN_PASS){isAdmin=true;localStorage.setItem('crewAdmin','1');document.getElementById('authScreen').style.display='none';showControlRoom();return}
+const apps=JSON.parse(localStorage.getItem('crewApps')||'[]');
+const found=apps.find(a=>a.email===u||a.name===u);
+if(!found){alert('No account found. Please apply to the waitlist.');return}
+if(found.status==='approved'){USER=found;USER.wNum=wMap[USER.wealth]||2;localStorage.setItem('crewUser',JSON.stringify(USER));document.getElementById('authScreen').style.display='none';showMemberApp();return}
+if(found.status==='rejected'){alert('Your application was not accepted.');return}
+USER=found;localStorage.setItem('crewUser',JSON.stringify(USER));document.getElementById('authScreen').style.display='none';showPending();
+}
+function logoutUser(){localStorage.removeItem('crewUser');localStorage.removeItem('crewAdmin');isAdmin=false;USER=null;location.reload()}
+
+// ===== WAITLIST FORM =====
+let obS=0;const OB_N=5;let obW='',obI=[];
+function obDots(){const c=document.getElementById('obDots');if(!c)return;c.innerHTML='';for(let i=0;i<OB_N;i++){const d=document.createElement('div');d.className='ob-dot'+(i<obS?' done':'')+(i===obS?' cur':'');c.appendChild(d)}}
+obDots();
+function showOb(){document.querySelectorAll('.ob-step').forEach(s=>s.classList.remove('active'));document.querySelector(`[data-ob="${obS}"]`)?.classList.add('active');obDots()}
+function obSel(el,t){el.parentElement.querySelectorAll('.ob-opt').forEach(o=>o.classList.remove('sel'));el.classList.add('sel');if(t==='w')obW=el.dataset.value}
+function obTog(el){el.classList.toggle('sel')}
+function obNext(){
+if(obS===0){const n=document.getElementById('obName').value.trim(),e=document.getElementById('obEmail').value.trim(),ph=document.getElementById('obPhone').value.trim();if(!n||!e||!e.includes('@')||!ph){alert('Please fill in name, email and phone.');return}const apps=JSON.parse(localStorage.getItem('crewApps')||'[]');if(apps.find(a=>a.email===e)){alert('This email has already applied.');return}}
+if(obS===1&&(!document.getElementById('obRole').value.trim()||!document.getElementById('obLocation').value.trim())){alert('Please fill in title and city.');return}
+if(obS===2&&!obW){alert('Please select a range.');return}
+if(obS===3){obI=[...document.querySelectorAll('#intGrid .ob-opt.sel')].map(e=>e.dataset.value);if(!obI.length){alert('Select at least one interest.');return}}
+obS++;showOb();
+}
+function obPrev(){obS--;showOb()}
+function submitApplication(){
+const w=document.getElementById('obWhy').value.trim();if(!w){alert('Please tell us about yourself.');return}
+USER={name:document.getElementById('obName').value.trim(),email:document.getElementById('obEmail').value.trim(),phone:document.getElementById('obPhone').value.trim(),linkedin:document.getElementById('obLinkedin').value.trim(),role:document.getElementById('obRole').value.trim(),location:document.getElementById('obLocation').value.trim(),industry:document.getElementById('obIndustry')?.value.trim()||'',wealth:obW,wNum:wMap[obW]||2,interests:obI,why:w,status:'pending',date:new Date().toISOString(),since:new Date().getFullYear()};
+localStorage.setItem('crewUser',JSON.stringify(USER));
+const apps=JSON.parse(localStorage.getItem('crewApps')||'[]');apps.push(USER);localStorage.setItem('crewApps',JSON.stringify(apps));
+let sp=parseInt(localStorage.getItem('crewSpots')||'23');sp=Math.max(0,sp-1);localStorage.setItem('crewSpots',sp.toString());
+document.getElementById('authScreen').style.display='none';showPending();
+}
+function showPending(){
+document.getElementById('pendingScreen').classList.add('on');
+document.getElementById('pendingName').textContent='Applied as: '+(USER?.name||'');
+}
+function showMemberApp(){
+document.getElementById('mainNav').style.display='flex';
+document.getElementById('chatBtn').style.display='block';
+document.getElementById('fab').style.display='block';
+if(USER)document.getElementById('navAv').textContent=USER.name.split(' ').map(n=>n[0]).join('');
+initCanvas();renderDeals();renderExp();obsFade();
+}
+
+// ===== CONTROL ROOM =====
+function showControlRoom(){
+document.getElementById('controlRoom').style.display='block';renderCR();
+}
+function renderCR(){
+const apps=JSON.parse(localStorage.getItem('crewApps')||'[]');
+const pending=apps.filter(a=>a.status==='pending');
+const approved=apps.filter(a=>a.status==='approved');
+const rejected=apps.filter(a=>a.status==='rejected');
+document.getElementById('crStats').innerHTML=`<div class="gc cr-stat"><div class="n">${apps.length}</div><p>Total Applications</p></div><div class="gc cr-stat"><div class="n" style="color:var(--gold)">${pending.length}</div><p>Pending Review</p></div><div class="gc cr-stat"><div class="n" style="color:#48BB78">${approved.length}</div><p>Approved Members</p></div><div class="gc cr-stat"><div class="n" style="color:var(--error)">${rejected.length}</div><p>Rejected</p></div>`;
+document.getElementById('crWaitlist').innerHTML=pending.length?pending.map((a,i)=>userRow(a,apps.indexOf(a))).join(''):'<p style="opacity:.3;padding:2rem;text-align:center">No pending applications</p>';
+document.getElementById('crApproved').innerHTML=approved.length?approved.map((a,i)=>userRow(a,apps.indexOf(a))).join(''):'<p style="opacity:.3;padding:2rem;text-align:center">No approved members yet</p>';
+document.getElementById('crRejected').innerHTML=rejected.length?rejected.map((a,i)=>userRow(a,apps.indexOf(a))).join(''):'<p style="opacity:.3;padding:2rem;text-align:center">No rejected applications</p>';
+document.getElementById('crAll').innerHTML=apps.length?apps.map((a,i)=>userRow(a,i)).join(''):'<p style="opacity:.3;padding:2rem;text-align:center">No users yet</p>';
+}
+function userRow(a,idx){
+const ini=a.name.split(' ').map(n=>n[0]).join('');
+const statusCls=a.status==='approved'?'badge-approved':a.status==='rejected'?'badge-rejected':'badge-pending';
+return`<div class="user-row" onclick="toggleExpand(${idx})"><div class="user-info"><div class="mini-av">${ini}</div><div><div class="user-name">${a.name}</div><div class="user-email">${a.email}</div></div></div><div style="display:flex;align-items:center;gap:1rem"><span class="badge ${statusCls}">${a.status||'pending'}</span><div class="user-actions"><button class="approve" onclick="event.stopPropagation();crAction(${idx},'approved')">Approve</button><button class="reject" onclick="event.stopPropagation();crAction(${idx},'rejected')">Reject</button></div></div></div><div class="user-expand" id="expand-${idx}"><div class="cr-user-detail"><div class="field"><div class="field-label">Phone</div><div class="field-val">${a.phone||'—'}</div></div><div class="field"><div class="field-label">LinkedIn</div><div class="field-val">${a.linkedin||'—'}</div></div><div class="field"><div class="field-label">Role</div><div class="field-val">${a.role||'—'}</div></div><div class="field"><div class="field-label">Location</div><div class="field-val">${a.location||'—'}</div></div><div class="field"><div class="field-label">Industry</div><div class="field-val">${a.industry||'—'}</div></div><div class="field"><div class="field-label">Net Worth</div><div class="field-val">${a.wealth||'—'}</div></div><div class="field"><div class="field-label">Interests</div><div class="field-val">${(a.interests||[]).join(', ')||'—'}</div></div><div class="field"><div class="field-label">Applied</div><div class="field-val">${a.date?new Date(a.date).toLocaleDateString():'—'}</div></div></div><div style="margin-top:1rem"><div class="field-label">Why they want to join</div><p style="font-size:.85rem;opacity:.6;line-height:1.8;margin-top:.5rem">${a.why||'—'}</p></div></div>`;
+}
+function toggleExpand(idx){document.getElementById('expand-'+idx)?.classList.toggle('open')}
+function crAction(idx,status){
+const apps=JSON.parse(localStorage.getItem('crewApps')||'[]');
+apps[idx].status=status;localStorage.setItem('crewApps',JSON.stringify(apps));renderCR();
+}
+function showCrTab(tab){
+document.querySelectorAll('.cr-tab').forEach(t=>t.classList.remove('active'));
+document.querySelectorAll('.cr-panel').forEach(p=>p.classList.remove('active'));
+event.target.classList.add('active');
+const map={waitlist:'crWaitlist',approved:'crApproved',rejected:'crRejected',all:'crAll'};
+document.getElementById(map[tab])?.classList.add('active');
+}
+function exportCSV(){const a=JSON.parse(localStorage.getItem('crewApps')||'[]');if(!a.length)return alert('No data.');const r=['Name,Email,Phone,Role,Location,Industry,Wealth,Interests,Why,Status,Date',...a.map(x=>`"${x.name}","${x.email}","${x.phone||''}","${x.role||''}","${x.location||''}","${x.industry||''}","${x.wealth}","${(x.interests||[]).join(';')}","${(x.why||'').replace(/"/g,"'")}","${x.status}","${x.date}"`)];const b=new Blob([r.join('\n')],{type:'text/csv'});const u=URL.createObjectURL(b);const l=document.createElement('a');l.href=u;l.download='crew_applications.csv';l.click();URL.revokeObjectURL(u)}
+
+// ===== INIT =====
+function initApp(){
+if(localStorage.getItem('crewAdmin')==='1'){document.getElementById('authScreen').style.display='none';isAdmin=true;showControlRoom();return}
+if(USER){
+document.getElementById('authScreen').style.display='none';
+if(USER.status==='approved'){showMemberApp();return}
+showPending();
+}
+}
+initApp();
+
+// ===== NAV =====
+window.addEventListener('scroll',()=>{document.getElementById('mainNav')?.classList.toggle('scrolled',window.scrollY>50)});
+function navigate(pg){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active'));
+document.getElementById(pg)?.classList.add('active');
+document.querySelector(`[data-page="${pg}"]`)?.classList.add('active');
+if(pg==='connect')loadConnect();
+if(pg==='portfolio')renderPortfolio();
+if(pg==='experiences'){renderExp();document.getElementById('fab').style.display='block'}
+else document.getElementById('fab').style.display=USER?'block':'none';
+window.scrollTo(0,0);obsFade();
+}
+let spots=parseInt(localStorage.getItem('crewSpots')||'23');
+document.getElementById('spotsCounter').textContent=spots+' spots remaining';
+
+// ===== MATCHING =====
+function calcMatch(m){
+if(!USER)return{score:50,reasons:['Create profile to see matches']};
+const ui=USER.interests||[];const sh=m.interests.filter(i=>ui.includes(i));
+const iS=sh.length/Math.max(m.interests.length,ui.length,1);
+const wD=Math.abs((m.wealth||2)-(USER.wNum||2));const wS=1-wD/4;
+const bg=['Private Equity','Venture Capital','Real Estate','Family Office','Banking','Tech'];
+const bS=bg.some(b=>m.role.includes(b))?.8:.4;
+const aS=(m.activity||5)/10;
+const uL=(USER.location||'').toLowerCase(),mL=(m.loc||'').toLowerCase();
+const lS=mL===uL?1:['milan','rome','paris','madrid','barcelona'].includes(mL)?.5:.3;
+const sc=Math.round(iS*40+wS*20+bS*20+aS*10+lS*10);
+const rs=[];
+if(sh.length)rs.push('Shared: '+sh.join(', '));
+if(wD<=1)rs.push('Similar investment capacity');
+rs.push(mL===uL?'Same city':'Network in '+m.loc);
+return{score:Math.min(Math.max(sc,30),99),reasons:rs.slice(0,3)};
+}
+
+// ===== TOAST SYSTEM =====
+function toast(msg,type='info'){
+const t=document.createElement('div');t.className=`toast toast-${type}`;
+t.innerHTML=`<span>${type==='success'?'✓':type==='warn'?'⚠':'ℹ'}</span><span>${msg}</span>`;
+document.getElementById('toasts').appendChild(t);
+setTimeout(()=>{t.classList.add('removing');setTimeout(()=>t.remove(),300)},3500);
+}
+
+// ===== MOBILE NAV =====
+function mNav(pg){document.getElementById('mobileMenu').classList.remove('open');navigate(pg)}
+
+// ===== RSVP SYSTEM =====
+function getRsvps(){return JSON.parse(localStorage.getItem('crewRsvps')||'[]')}
+function toggleRsvp(expId,btn){
+let r=getRsvps();const idx=r.indexOf(expId);
+if(idx>-1){r.splice(idx,1);toast('RSVP cancelled','warn');if(btn){btn.innerHTML='RSVP';btn.classList.remove('btn-outline-success');}}
+else{r.push(expId);toast('RSVP confirmed! See you there.','success');if(btn){btn.innerHTML='RSVP\'d ✓';btn.classList.add('btn-outline-success');}}
+localStorage.setItem('crewRsvps',JSON.stringify(r));
+}
+function isRsvpd(expId){return getRsvps().includes(expId)}
+
+// ===== DEAL COMPARE =====
+let compareList=[];
+function toggleCompare(title,el){
+const idx=compareList.findIndex(d=>d.title===title);
+if(idx>-1){compareList.splice(idx,1);if(el)el.textContent='Compare';toast('Removed from comparison','warn')}
+else{if(compareList.length>=3){toast('Max 3 deals to compare','warn');return}const deal=DEALS.find(d=>d.title===title);if(deal){compareList.push(deal);if(el)el.textContent='Added ✓';toast('Added to comparison','info')}}
+renderCompareBar();
+}
+function renderCompareBar(){
+const bar=document.getElementById('compareBar');
+if(!compareList.length){bar.classList.remove('show');return}
+bar.classList.add('show');
+document.getElementById('compareItems').innerHTML=compareList.map(d=>`<div class="compare-chip"><span>${d.title}</span><span class="remove" onclick="toggleCompare('${d.title.replace(/'/g,"\\'")}')">✕</span></div>`).join('');
+}
+function clearCompare(){compareList=[];renderCompareBar();renderDeals()}
+function openCompare(){
+if(compareList.length<2){toast('Select at least 2 deals to compare','warn');return}
+const cols=compareList.length===2?'cols-2':'cols-3';
+const fields=[{k:'location',l:'Location'},{k:'target',l:'Target',fn:fmt},{k:'roi',l:'ROI',fn:v=>v+'%'},{k:'progress',l:'Funded',fn:v=>v+'%'},{k:'spots',l:'Spots Left'},{k:'cat',l:'Category'}];
+let html=`<div class="compare-grid ${cols}"><div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem"><h2 class="serif" style="font-size:1.5rem">Deal Comparison</h2><span style="cursor:pointer;opacity:.3;font-size:1.3rem" onclick="document.getElementById('compareModal').classList.remove('open')">✕</span></div>`;
+html+=compareList.map(d=>`<div class="gc" style="text-align:center;padding:1.5rem"><h3 class="serif" style="font-size:1.2rem">${d.title}</h3><p style="opacity:.3;font-size:.8rem;margin-top:.25rem">${d.location}</p><div style="font-size:2rem;color:var(--gold);font-family:'Cormorant Garamond',serif;margin:1rem 0">${d.roi}%</div><p style="font-size:.7rem;opacity:.3;letter-spacing:1.5px;text-transform:uppercase">Projected ROI</p></div>`).join('');
+fields.forEach(f=>{
+const vals=compareList.map(d=>f.fn?f.fn(d[f.k]):d[f.k]);
+const best=f.k==='roi'?Math.max(...compareList.map(d=>d[f.k])):f.k==='spots'?Math.min(...compareList.map(d=>d[f.k])):null;
+html+=`<div class="compare-label">${f.l}</div>`;
+compareList.forEach((d,i)=>{const isBest=best!==null&&((f.k==='roi'&&d.roi===best)||(f.k==='spots'&&d.spots===best));html+=`<div class="compare-val${isBest?' best':''}">${vals[i]}</div>`});
+});
+html+='</div>';
+document.getElementById('compareContent').innerHTML=html;
+document.getElementById('compareModal').classList.add('open');
+}
+
+// ===== MESSAGING =====
+function openMsg(name){
+document.getElementById('msgBox').innerHTML=`<h3>Send Message</h3><p class="msg-to">To: ${name}</p><textarea class="input" id="msgText" placeholder="Write your message..." style="min-height:120px"></textarea><div class="form-btns" style="margin-top:1rem"><button class="btn btn-sm" onclick="document.getElementById('msgModal').classList.remove('open')">Cancel</button><button class="btn btn-sm btn-gold" onclick="sendMsg('${name.replace(/'/g,"\\'")}')">Send</button></div>`;
+document.getElementById('msgModal').classList.add('open');
+}
+function sendMsg(name){
+const txt=document.getElementById('msgText').value.trim();if(!txt){toast('Please write a message','warn');return}
+const msgs=JSON.parse(localStorage.getItem('crewMsgs')||'[]');
+msgs.push({to:name,from:USER?.name||'You',text:txt,date:new Date().toISOString()});
+localStorage.setItem('crewMsgs',JSON.stringify(msgs));
+document.getElementById('msgModal').classList.remove('open');
+toast(`Message sent to ${name.split(' ')[0]}`,'success');
+}
+
+// ===== DEALS (enhanced) =====
+function fmt(n){return n>=1e6?'€'+(n/1e6).toFixed(1)+'M':n>=1e3?'€'+(n/1e3)+'K':'€'+n}
+function renderDeals(){
+const c=document.getElementById('fCat')?.value||'all',r=parseInt(document.getElementById('fRoi')?.value||'0'),t=document.getElementById('fTk')?.value||'all';
+const f=DEALS.filter(d=>{
+if(c!=='all'&&d.cat!==c)return false;if(d.roi<r)return false;
+if(t==='u100'&&d.target>=1e5)return false;if(t==='100t500'&&(d.target<1e5||d.target>5e5))return false;if(t==='o500'&&d.target<=5e5)return false;return true;
+});
+document.getElementById('dealsGrid').innerHTML=f.map(d=>{
+const inComp=compareList.some(x=>x.title===d.title);
+return`<div class="gc deal-card fade-in"><div class="deal-header"><div><h3>${d.title}</h3><p style="font-size:.78rem;opacity:.3;margin-top:.25rem">${d.location}</p></div><span class="roi">${d.roi}%</span></div><div class="deal-meta"><span>Target: ${fmt(d.target)}</span><span>${d.cat}</span></div><div class="progress-bar"><div class="progress-fill" style="width:${d.progress}%"></div></div><div class="deal-meta"><span>${d.progress}% funded</span><span>${d.spots} spots left</span></div><div style="display:flex;gap:.5rem;margin-top:1rem"><button class="btn" style="flex:1;padding:.7rem" onclick="this.innerHTML='Interest Expressed ✓';this.classList.add('btn-gold');this.disabled=true;toast('Interest registered for ${d.title.replace(/'/g,"\\'")}','success')">Express Interest</button><button class="btn btn-sm" onclick="toggleCompare('${d.title.replace(/'/g,"\\'")}',this)">${inComp?'Added ✓':'Compare'}</button></div></div>`}).join('');
+obsFade();
+}
+// ===== EXPERIENCES =====
+function renderExp(){
+document.getElementById('expGrid').innerHTML=EXP.map((e,i)=>{
+const rsvpd=isRsvpd(e.id);
+return`<div class="exp-card fade-in" onclick="showExpDetail(${i})">${rsvpd?'<div class="rsvp-badge">RSVP\'d ✓</div>':''}<div class="exp-bg" style="background:${e.color}"></div><div class="exp-tag">${e.cat||'Experience'}</div><div class="exp-gradient"><h3>${e.title}</h3><div class="exp-meta"><span>📅 ${e.date}</span><span>€${e.price}/person</span><span>${e.spots} spots</span></div></div></div>`}).join('');
+obsFade();
+}
+function showExpDetail(i){
+const e=EXP[i];if(!e)return;
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById('expDetail').classList.add('active');
+document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active'));
+const itin=(e.itin||'').split('\n').filter(l=>l.trim()).map(l=>'<li style="margin-bottom:.5rem">'+l.trim()+'</li>').join('');
+const incl=(e.incl||'').split('\n').filter(l=>l.trim()).map(l=>'<li style="margin-bottom:.5rem">'+l.trim()+'</li>').join('');
+const rsvpd=isRsvpd(e.id);
+document.getElementById('expDetailContent').innerHTML=`
+<div class="exp-hero"><div class="exp-hero-bg" style="background:${e.color}"></div><div class="exp-hero-overlay"><div class="exp-tag" style="position:static;display:inline-block;margin-bottom:1rem;width:fit-content">${e.cat||'Experience'}</div><h1>${e.title}</h1><div class="exp-meta" style="margin-top:.75rem"><span>📅 ${e.date}</span><span>€${e.price}/person</span><span>${e.spots} spots remaining</span></div></div></div>
+<div class="exp-detail-grid">
+<div><div class="exp-detail-body">${e.desc||''}</div>${itin?`<div class="exp-detail-body"><h3>Itinerary</h3><ul style="padding-left:1.25rem">${itin}</ul></div>`:''}${incl?`<div class="exp-detail-body"><h3>What's Included</h3><ul style="padding-left:1.25rem">${incl}</ul></div>`:''}</div>
+<div class="exp-sidebar"><div class="gc"><div class="stat-box"><div class="stat-label">Price per person</div><div class="stat-val">€${e.price.toLocaleString()}</div></div><div class="stat-box"><div class="stat-label">Date</div><div class="stat-val" style="font-size:1.2rem">${e.date}</div></div><div class="stat-box"><div class="stat-label">Spots remaining</div><div class="stat-val">${e.spots}</div></div><div class="stat-box"><div class="stat-label">Category</div><div class="stat-val" style="font-size:1.2rem">${e.cat||'Experience'}</div></div><button class="btn btn-gold${rsvpd?' btn-outline-success':''}" style="width:100%;margin-top:1rem" id="rsvpBtn${e.id}" onclick="toggleRsvp(${e.id},this);${rsvpd?"this.innerHTML='RSVP';this.classList.remove('btn-outline-success')":"this.innerHTML='RSVP\\'d ✓';this.classList.add('btn-outline-success')"}">${rsvpd?"RSVP'd ✓":'RSVP — Reserve Your Spot'}</button></div><button class="btn" style="width:100%;margin-top:1rem" onclick="navigate('experiences')">← Back to Experiences</button></div>
+</div>`;
+window.scrollTo(0,0);
+}
+function openCreateExp(){document.getElementById('createExpModal').classList.add('open')}
+function closeCreateExp(){document.getElementById('createExpModal').classList.remove('open')}
+function saveExp(){
+const t=document.getElementById('ceTitle').value.trim(),d=document.getElementById('ceDate').value.trim();
+const p=parseInt(document.getElementById('cePrice').value),s=parseInt(document.getElementById('ceSpots').value);
+if(!t||!d||!p||!s){alert('Fill in all required fields.');return}
+const cols=["linear-gradient(135deg,#1a2a4a,#2C365E)","linear-gradient(135deg,#2C365E,#1A1F36)","linear-gradient(135deg,#1f2b4d,#253560)","linear-gradient(135deg,#1a2540,#2a3558)"];
+EXP.push({id:Date.now(),title:t,date:d,price:p,spots:s,cat:document.getElementById('ceCat').value,desc:document.getElementById('ceDesc').value.trim(),itin:document.getElementById('ceItin').value.trim(),incl:document.getElementById('ceIncl').value.trim(),color:cols[Math.floor(Math.random()*cols.length)]});
+saveExpsLS();closeCreateExp();renderExp();
+['ceTitle','ceDate','cePrice','ceSpots','ceDesc','ceItin','ceIncl'].forEach(id=>{document.getElementById(id).value=''});
+}
+
+// ===== CONNECT =====
+function loadConnect(){
+const ld=document.getElementById('connectLoad'),gr=document.getElementById('connectGrid');
+ld.style.display='flex';gr.style.display='none';
+setTimeout(()=>{
+ld.style.display='none';gr.style.display='grid';
+const sorted=MEMBERS.map(m=>({...m,match:calcMatch(m)})).sort((a,b)=>b.match.score-a.match.score);
+const C=2*Math.PI*34;
+const uInt=USER?.interests||[];
+gr.innerHTML=sorted.map((m,idx)=>{
+const ini=m.name.split(' ').map(n=>n[0]).join(''),off=C-(m.match.score/100)*C;
+const shared=m.interests.filter(i=>uInt.includes(i));
+return`<div class="gc member-card fade-in" onclick="showMember(${idx})"><div class="avatar">${ini}</div><h3>${m.name}</h3><p class="member-role">${m.role}</p><div class="compat-ring"><svg width="80" height="80"><circle cx="40" cy="40" r="34" fill="none" stroke="rgba(0,196,204,.08)" stroke-width="2.5"/><circle cx="40" cy="40" r="34" fill="none" stroke="url(#gld)" stroke-width="2.5" stroke-dasharray="${C}" stroke-dashoffset="${off}" stroke-linecap="round"/></svg><span class="pct">${m.match.score}%</span></div><div class="shared-tags">${shared.map(i=>'<span>'+i+'</span>').join('')}</div></div>`}).join('');
+obsFade();
+},2000);
+}
+let sortedMembers=[];
+function showMember(idx){
+const sorted=MEMBERS.map(m=>({...m,match:calcMatch(m)})).sort((a,b)=>b.match.score-a.match.score);
+const m=sorted[idx];if(!m)return;
+const ini=m.name.split(' ').map(n=>n[0]).join('');
+const C=2*Math.PI*30,off=C-(m.match.score/100)*C;
+const uInt=USER?.interests||[];
+const shared=m.interests.filter(i=>uInt.includes(i));
+document.getElementById('memberDetail').innerHTML=`
+<div style="display:flex;justify-content:space-between;align-items:flex-start"><div class="md-header"><div class="md-avatar">${ini}</div><div class="md-info"><h2>${m.name}</h2><p>${m.role}</p></div></div><span style="cursor:pointer;opacity:.3;font-size:1.3rem" onclick="document.getElementById('memberModal').classList.remove('open')">✕</span></div>
+<div class="md-compat"><div class="md-compat-ring"><svg width="70" height="70"><circle cx="35" cy="35" r="30" fill="none" stroke="rgba(0,196,204,.1)" stroke-width="3"/><circle cx="35" cy="35" r="30" fill="none" stroke="url(#gld)" stroke-width="3" stroke-dasharray="${C}" stroke-dashoffset="${off}" stroke-linecap="round"/></svg><span class="pct">${m.match.score}%</span></div><div class="md-reasons"><p style="color:var(--gold);font-size:.72rem;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:.5rem">Why we matched you</p>${m.match.reasons.map(r=>'<p>• '+r+'</p>').join('')}</div></div>
+<div class="md-section"><h4>Interests</h4><div class="md-tags">${m.interests.map(i=>'<span'+(shared.includes(i)?' class="shared"':'')+'>'+i+'</span>').join('')}</div></div>
+<div class="md-section"><h4>Location</h4><p style="font-size:.9rem">${m.loc}</p></div>
+<div class="md-section"><h4>Background</h4><p style="font-size:.85rem;opacity:.5;line-height:1.8">${m.role}. ${m.wealth>=3?'Significant':'Moderate'} investment capacity with ${m.activity>=7?'high':'moderate'} platform activity.</p></div>
+<button class="btn btn-gold" style="width:100%;margin-top:.5rem" onclick="this.innerHTML='Connection Requested ✓';this.disabled=true;toast('Connection request sent to ${m.name.split(' ')[0]}','success')">Request Connection</button>
+<button class="btn" style="width:100%;margin-top:.75rem" onclick="document.getElementById('memberModal').classList.remove('open');openMsg('${m.name.replace(/'/g,"\\'")}')">Send Message</button>`;
+document.getElementById('memberModal').classList.add('open');
+}
+
+// ===== PORTFOLIO =====
+function renderPortfolio(){
+if(!USER)return;
+const ini=USER.name.split(' ').map(n=>n[0]).join('');
+const wNum=USER.wNum||2;
+const dots=Array(4).fill(0).map((_,i)=>`<div class="wdot${i<wNum?' on':''}"></div>`).join('');
+const tags=(USER.interests||[]).map(i=>`<span>${i}</span>`).join('');
+// Filter deals relevant to user interests
+const intCatMap={'Real Estate':['Real Estate'],'Investments':['Hospitality','Real Estate','Wine','Leisure'],'Sailing':['Leisure'],'Fine Dining':['Hospitality','Wine'],'Travel':['Leisure','Hospitality'],'Art':['Leisure']};
+const userCats=new Set();(USER.interests||[]).forEach(i=>(intCatMap[i]||[]).forEach(c=>userCats.add(c)));
+const myDeals=DEALS.filter(d=>userCats.has(d.cat)).slice(0,5);
+const myExps=EXP.filter(e=>{const c=e.cat?.toLowerCase()||'';return(USER.interests||[]).some(i=>c.includes(i.toLowerCase()))||true}).slice(0,4);
+const topConn=MEMBERS.map(m=>({...m,match:calcMatch(m)})).sort((a,b)=>b.match.score-a.match.score).slice(0,5);
+// Portfolio allocation based on user interests
+const uCats=[...userCats];const colors=['#00C4CC','#0097A7','#4DD9E0','#006B73','#3182CE'];
+const pctEach=Math.floor(100/Math.max(uCats.length,1));
+const allocs=uCats.map((c,i)=>({l:c,p:i===uCats.length-1?100-pctEach*(uCats.length-1):pctEach,c:colors[i%colors.length]}));
+let cum=0;const sg=allocs.map(a=>{const s=cum;cum+=a.p;return{...a,s}});
+const r=60,ci=2*Math.PI*r;
+const totalInv=myDeals.reduce((s,d)=>s+Math.round(d.target*d.progress/100/1000)*1000,0);
+const donut=allocs.length?`<svg width="160" height="160" viewBox="0 0 160 160">${sg.map(s=>{const dl=ci*s.p/100,dg=ci-dl,off=-ci*s.s/100;return`<circle cx="80" cy="80" r="${r}" fill="none" stroke="${s.c}" stroke-width="18" stroke-dasharray="${dl} ${dg}" stroke-dashoffset="${off}" transform="rotate(-90 80 80)"/>`}).join('')}<text x="80" y="76" text-anchor="middle" fill="var(--text)" font-size="16" font-family="Cormorant Garamond" font-weight="300">${fmt(totalInv)}</text><text x="80" y="94" text-anchor="middle" fill="var(--gold)" font-size="9" font-family="Inter" font-weight="300">INVESTED</text></svg>`:'';
+const alR=allocs.map(a=>`<div class="stat-row"><span><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${a.c};margin-right:.5rem"></span>${a.l}</span><span class="stat-val2">${a.p}%</span></div>`).join('');
+document.getElementById('dashGrid').innerHTML=`
+<div class="dash-col"><div class="gc profile-card"><div class="avatar-lg">${ini}</div><h3 class="serif" style="font-size:1.3rem;font-weight:500">${USER.name}</h3><p style="opacity:.35;font-size:.8rem;margin-top:.25rem">${USER.role||''}</p><p style="opacity:.2;font-size:.72rem;margin-top:.15rem">${USER.location||''}</p><p style="opacity:.15;font-size:.68rem;margin-top:.15rem">Member since ${USER.since||2024}</p><div class="wealth-dots">${dots}</div><div class="tags">${tags}</div></div></div>
+<div class="dash-col"><div class="gc"><h3 class="card-title">Deals For You</h3>${myDeals.length?myDeals.map(d=>`<div class="stat-row"><span>${d.title}</span><span class="stat-val2">${d.roi}%</span></div>`).join(''):'<p style="opacity:.3;font-size:.85rem">No matching deals yet</p>'}</div><div class="gc"><h3 class="card-title">Recommended Experiences</h3>${myExps.map(e=>`<div class="stat-row" style="cursor:pointer" onclick="showExpDetail(${EXP.indexOf(e)})"><span>${e.title}</span><span class="stat-val2">${e.date.split(',')[0]}</span></div>`).join('')}</div><div class="gc"><h3 class="card-title">Top Connections</h3>${topConn.map(m=>`<div class="stat-row"><span>${m.name}</span><span class="stat-val2">${m.match.score}%</span></div>`).join('')}</div></div>
+<div class="dash-col"><div class="gc"><h3 class="card-title">Portfolio Allocation</h3><div style="text-align:center">${donut}</div><div style="margin-top:1rem">${alR}</div></div><div class="gc"><div class="stat-row"><span>Matching Deals</span><span class="stat-val2">${myDeals.length}</span></div><div class="stat-row"><span>Your Interests</span><span class="stat-val2">${(USER.interests||[]).length}</span></div><div class="stat-row"><span>Top Match</span><span class="stat-val2">${topConn[0]?.match.score||0}%</span></div><div class="stat-row"><span>Wealth Band</span><span class="stat-val2">${USER.wealth||'—'}</span></div></div></div>`;
+}
+
+// ===== CHAT (enhanced) =====
+function toggleChat(){document.getElementById('chatPanel').classList.toggle('open')}
+function sendChat(){
+const inp=document.getElementById('chatIn'),msg=inp.value.trim();if(!msg)return;
+const ms=document.getElementById('chatMsgs');ms.innerHTML+=`<div class="chat-msg user">${msg}</div>`;inp.value='';
+const lo=msg.toLowerCase();let re='';
+const uInt=USER?.interests||[];
+if(lo.includes('sicily')||lo.includes('sicil')){
+const sd=DEALS.filter(d=>d.location.toLowerCase().includes('sicil'));
+re=sd.length?`Found ${sd.length} deal${sd.length>1?'s':''} in Sicily:<br>`+sd.map(d=>`• <b>${d.title}</b> — ${d.roi}% ROI, ${fmt(d.target)}, ${d.spots} spots left`).join('<br>'):'No deals currently available in Sicily.';
+}else if(lo.includes('compare')){
+re=compareList.length>=2?`You have ${compareList.length} deals in comparison: ${compareList.map(d=>d.title).join(', ')}. Click the Compare button at the bottom to see a side-by-side analysis.`:'Add deals to compare by clicking the "Compare" button on deal cards. You can compare up to 3 deals.';
+}else if(lo.includes('rsvp')||lo.includes('booked')||lo.includes('reserved')){
+const rsvps=getRsvps();const rsvpExps=EXP.filter(e=>rsvps.includes(e.id));
+re=rsvpExps.length?`You're RSVP'd to ${rsvpExps.length} experience${rsvpExps.length>1?'s':''}:<br>`+rsvpExps.map(e=>`• <b>${e.title}</b> — ${e.date}, €${e.price}/pp`).join('<br>'):"You haven't RSVP'd to any experiences yet. Browse the Experiences page to find something you love.";
+}else if(lo.includes('message')||lo.includes('inbox')){
+const msgs=JSON.parse(localStorage.getItem('crewMsgs')||'[]');
+re=msgs.length?`You've sent ${msgs.length} message${msgs.length>1?'s':''}. Latest to: ${msgs[msgs.length-1].to}`:"No messages yet. Click on a member in Connect to send them a message.";
+}else if(lo.includes('connect')||lo.includes('match')||lo.includes('who')){
+const top=MEMBERS.map(m=>({...m,s:calcMatch(m).score})).sort((a,b)=>b.s-a.s).slice(0,3);
+re='Your top matches based on your profile:<br>'+top.map(m=>`• <b>${m.name}</b> (${m.s}%) — ${m.role}`).join('<br>')+'<br><br>Visit the Connect page to see all matches and send connection requests.';
+}else if(lo.includes('portfolio')||lo.includes('my invest')){
+const intCatMap={'Real Estate':['Real Estate'],'Investments':['Hospitality','Real Estate','Wine','Leisure'],'Sailing':['Leisure'],'Fine Dining':['Hospitality','Wine'],'Travel':['Leisure','Hospitality'],'Art':['Leisure']};
+const cats=new Set();uInt.forEach(i=>(intCatMap[i]||[]).forEach(c=>cats.add(c)));
+const myD=DEALS.filter(d=>cats.has(d.cat));
+re=`Based on your interests (${uInt.join(', ')}), you match <b>${myD.length} deals</b> across ${[...cats].join(', ')}.<br><br>Top pick: <b>${myD.sort((a,b)=>b.roi-a.roi)[0]?.title||'—'}</b> at ${myD[0]?.roi||0}% ROI.`;
+}else if(lo.includes('experience')||lo.includes('upcoming')||lo.includes('event')){
+re='Upcoming experiences:<br>'+EXP.slice(0,5).map(e=>`• <b>${e.title}</b> — ${e.date}, €${e.price}/pp, ${e.spots} spots`).join('<br>')+`<br><br>We have ${EXP.length} total experiences. Visit the Experiences page to browse all.`;
+}else if(lo.includes('best match')){
+const best=MEMBERS.map(m=>({...m,s:calcMatch(m).score,match:calcMatch(m)})).sort((a,b)=>b.s-a.s)[0];
+re=`Your best match is <b>${best.name}</b> with ${best.s}% compatibility.<br><br>${best.match.reasons.map(r=>'• '+r).join('<br>')}<br><br>They work in ${best.role}. Visit Connect to send them a message.`;
+}else if(lo.includes('deal')){
+re='Top deals by ROI:<br>'+[...DEALS].sort((a,b)=>b.roi-a.roi).slice(0,4).map(d=>`• <b>${d.title}</b> — ${d.roi}% ROI, ${fmt(d.target)}, ${d.progress}% funded`).join('<br>')+'<br><br>Use the Compare feature to analyze deals side by side.';
+}else if(lo.includes('help')||lo.includes('what can')){
+re="Here's what I can help with:<br>• <b>Deals</b> — \"deals in Sicily\", \"best deals\", \"compare deals\"<br>• <b>Connections</b> — \"who should I connect with\", \"best match\"<br>• <b>Experiences</b> — \"upcoming experiences\", \"my RSVPs\"<br>• <b>Portfolio</b> — \"my investments\", \"portfolio summary\"<br>• <b>Messages</b> — \"my messages\"<br><br>Just ask naturally!";
+}else{
+re="I'm not sure about that. Try asking about: <b>deals</b>, <b>connections</b>, <b>experiences</b>, <b>RSVPs</b>, <b>portfolio</b>, or <b>messages</b>. Type <b>help</b> for all commands.";
+}
+setTimeout(()=>{ms.innerHTML+=`<div class="chat-msg ai">${re}</div>`;ms.scrollTop=ms.scrollHeight},400);
+}
+
+// ===== CANVAS =====
+function initCanvas(){
+const cv=document.getElementById('heroCanvas');if(!cv)return;const ctx=cv.getContext('2d');
+let w,h,mx=0,my=0;const pts=[];const N=50;
+function rs(){w=cv.width=window.innerWidth;h=cv.height=window.innerHeight}
+rs();window.addEventListener('resize',rs);
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY});
+for(let i=0;i<N;i++)pts.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*1.5+.5});
+(function draw(){
+ctx.clearRect(0,0,w,h);
+const grd=ctx.createRadialGradient(w/2,h/2,0,w/2,h/2,w*.6);
+grd.addColorStop(0,'rgba(0,196,204,0.015)');grd.addColorStop(1,'transparent');
+ctx.fillStyle=grd;ctx.fillRect(0,0,w,h);
+pts.forEach(p=>{
+p.vx+=(mx-p.x)*.000012;p.vy+=(my-p.y)*.000012;
+p.x+=p.vx;p.y+=p.vy;
+if(p.x<0)p.x=w;if(p.x>w)p.x=0;if(p.y<0)p.y=h;if(p.y>h)p.y=0;
+ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle='rgba(0,196,204,0.4)';ctx.fill();
+});
+for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){
+const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);
+if(d<150){ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.strokeStyle=`rgba(0,196,204,${(1-d/150)*.15})`;ctx.lineWidth=.5;ctx.stroke()}
+}
+requestAnimationFrame(draw);
+})();
+}
+
+// ===== OBSERVER =====
+function obsFade(){
+const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target)}})},{threshold:.08});
+document.querySelectorAll('.fade-in:not(.visible)').forEach(el=>obs.observe(el));
+}
+</script>
+</body>
+</html>
